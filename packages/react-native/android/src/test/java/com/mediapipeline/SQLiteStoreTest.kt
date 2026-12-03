@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [24, 34])
 class SQLiteStoreTest {
 
     private lateinit var context: Context

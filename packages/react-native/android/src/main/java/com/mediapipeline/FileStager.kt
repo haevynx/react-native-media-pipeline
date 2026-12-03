@@ -122,6 +122,13 @@ class FileStager(
 
     fun deleteWorkingFile(workingUri: String) {
         val file = validateLocalFileUri(workingUri)
+        val canonicalBase = baseDirectory.canonicalPath
+        val canonicalFile = file.canonicalPath
+        if (!canonicalFile.startsWith(canonicalBase + File.separator)) {
+            throw MediaPipelineNativeException.invalidSource(
+                "Refusing to delete file outside staging directory",
+            )
+        }
         if (file.exists() && !file.delete()) {
             throw MediaPipelineNativeException.storageError(
                 "Failed to delete working file: ${file.name}",

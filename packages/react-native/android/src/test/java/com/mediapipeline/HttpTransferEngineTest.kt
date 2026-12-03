@@ -119,6 +119,24 @@ class HttpTransferEngineTest {
         // Traversal in pipelineId or jobId
         assertInvalidSource { stager.stageSourceFile("../evil", "j1", "file:///tmp/a.jpg") }
         assertInvalidSource { stager.stageSourceFile("default", "../evil", "file:///tmp/a.jpg") }
+
+        // deleteWorkingFile must reject paths outside filesDir/media_pipeline
+        val outsideFile = File(context.cacheDir, "do_not_delete.txt").apply {
+            writeText("protected")
+        }
+        try {
+            assertInvalidSource { stager.deleteWorkingFile(Uri.fromFile(outsideFile).toString()) }
+            assertTrue("File outside staging directory must NOT be deleted", outsideFile.exists())
+
+            // Staging a file and then deleting its workingUri inside filesDir/media_pipeline succeeds
+            val staged = stager.stageSourceFile("default", "j-del", Uri.fromFile(outsideFile).toString())
+            val stagedFile = File(Uri.parse(staged.workingUri).path!!)
+            assertTrue(stagedFile.exists())
+            stager.deleteWorkingFile(staged.workingUri)
+            assertFalse("Staged working file should be deleted", stagedFile.exists())
+        } finally {
+            outsideFile.delete()
+        }
     }
 
     @Test
@@ -218,9 +236,9 @@ class HttpTransferEngineTest {
                 url = server.url("/multipart").toString(),
                 method = "POST",
                 uploadType = "multipart",
-                fieldName = "media",
+                fieldName = "media\"\r\nX-Injected: bad",
                 fileName = "photo_42.jpg",
-                mimeType = "image/jpeg",
+                mimeType = "image/jpeg\r\nX-Evil: 1",
                 headers = emptyMap(),
                 fields = mapOf("album" to "vacation", "caption" to "beach"),
                 captureResponse = true,
@@ -237,7 +255,10 @@ class HttpTransferEngineTest {
         assertTrue(mpBody.contains("vacation"))
         assertTrue(mpBody.contains("name=\"caption\""))
         assertTrue(mpBody.contains("beach"))
-        assertTrue(mpBody.contains("name=\"media\"; filename=\"photo_42.jpg\""))
+        assertTrue(mpBody.contains("name=\"media_X-Injected: bad\"; filename=\"photo_42.jpg\""))
+        assertTrue(mpBody.contains("Content-Type: image/jpegX-Evil: 1\r\n"))
+        assertFalse("CRLF injection must not create new header lines", mpBody.contains("\r\nX-Injected:"))
+        assertFalse("CRLF injection must not create new header lines", mpBody.contains("\r\nX-Evil:"))
         assertTrue(mpBody.contains("hello-android-content-uri-payload-1234567890"))
 
         assertEquals("completed", multipartStates.last().status)

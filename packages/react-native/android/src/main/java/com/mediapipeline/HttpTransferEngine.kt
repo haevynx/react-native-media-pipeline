@@ -358,15 +358,22 @@ class HttpTransferEngine(
         request: TransferRequestParams,
         boundary: String,
     ) {
-        val fieldName = request.fieldName?.takeIf { it.isNotBlank() } ?: "file"
+        val rawFieldName = request.fieldName?.takeIf { it.isNotBlank() } ?: "file"
+        val fieldName = rawFieldName
+            .replace("\"", "_")
+            .replace("\r", "")
+            .replace("\n", "")
         val safeFileName = request.fileName
             .replace("\"", "_")
-            .replace("\r", "_")
-            .replace("\n", "_")
+            .replace("\r", "")
+            .replace("\n", "")
+        val safeMimeType = request.mimeType
+            .replace("\r", "")
+            .replace("\n", "")
 
         val prefixBuilder = StringBuilder()
         request.fields?.forEach { (key, value) ->
-            val safeKey = key.replace("\"", "_").replace("\r", "_").replace("\n", "_")
+            val safeKey = key.replace("\"", "_").replace("\r", "").replace("\n", "")
             prefixBuilder.append("--").append(boundary).append("\r\n")
             prefixBuilder.append("Content-Disposition: form-data; name=\"").append(safeKey).append("\"\r\n\r\n")
             prefixBuilder.append(value).append("\r\n")
@@ -377,7 +384,7 @@ class HttpTransferEngine(
             .append("\"; filename=\"")
             .append(safeFileName)
             .append("\"\r\n")
-        prefixBuilder.append("Content-Type: ").append(request.mimeType).append("\r\n\r\n")
+        prefixBuilder.append("Content-Type: ").append(safeMimeType).append("\r\n\r\n")
 
         val prefixBytes = prefixBuilder.toString().toByteArray(StandardCharsets.UTF_8)
         val suffixBytes = "\r\n--$boundary--\r\n".toByteArray(StandardCharsets.UTF_8)

@@ -566,47 +566,34 @@ class SQLiteStore(
 
             database.beginTransaction()
             try {
-                database.execSQL(
-                    """
-                    INSERT INTO media_transfers (
-                        id, pipeline_id, job_id, platform, native_task_id, native_status,
-                        bytes_sent, total_bytes, http_status,
-                        response_headers_safe, response_body_safe,
-                        error_code, error_message_safe,
-                        created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    ON CONFLICT(pipeline_id, id) DO UPDATE SET
-                        job_id = excluded.job_id,
-                        platform = excluded.platform,
-                        native_task_id = excluded.native_task_id,
-                        native_status = excluded.native_status,
-                        bytes_sent = excluded.bytes_sent,
-                        total_bytes = excluded.total_bytes,
-                        http_status = excluded.http_status,
-                        response_headers_safe = excluded.response_headers_safe,
-                        response_body_safe = excluded.response_body_safe,
-                        error_code = excluded.error_code,
-                        error_message_safe = excluded.error_message_safe,
-                        updated_at = excluded.updated_at;
-                    """.trimIndent(),
-                    arrayOf<Any?>(
-                        id,
-                        pipelineId,
-                        jobId,
-                        platform,
-                        nativeTaskId,
-                        nativeStatus,
-                        bytesSent,
-                        totalBytes,
-                        httpStatus,
-                        responseHeadersSafe,
-                        responseBodySafe,
-                        errorCode,
-                        errorMessageSafe,
-                        createdAt,
-                        updatedAt,
-                    ),
+                val updateValues = ContentValues().apply {
+                    put("job_id", jobId)
+                    put("platform", platform)
+                    put("native_task_id", nativeTaskId)
+                    put("native_status", nativeStatus)
+                    put("bytes_sent", bytesSent)
+                    put("total_bytes", totalBytes)
+                    putNullableLong("http_status", httpStatus)
+                    putNullableString("response_headers_safe", responseHeadersSafe)
+                    putNullableString("response_body_safe", responseBodySafe)
+                    putNullableString("error_code", errorCode)
+                    putNullableString("error_message_safe", errorMessageSafe)
+                    put("updated_at", updatedAt)
+                }
+                val updated = database.update(
+                    "media_transfers",
+                    updateValues,
+                    "pipeline_id = ? AND id = ?",
+                    arrayOf(pipelineId, id),
                 )
+                if (updated == 0) {
+                    val insertValues = ContentValues(updateValues).apply {
+                        put("id", id)
+                        put("pipeline_id", pipelineId)
+                        put("created_at", createdAt)
+                    }
+                    database.insertOrThrow("media_transfers", null, insertValues)
+                }
                 database.setTransactionSuccessful()
             } finally {
                 database.endTransaction()
@@ -780,30 +767,28 @@ class SQLiteStore(
 
             database.beginTransaction()
             try {
-                database.execSQL(
-                    """
-                    INSERT INTO media_attempts (
-                        id, pipeline_id, job_id, attempt_number,
-                        started_at, finished_at, outcome, error_code, http_status
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    ON CONFLICT(pipeline_id, id) DO UPDATE SET
-                        finished_at = excluded.finished_at,
-                        outcome = excluded.outcome,
-                        error_code = excluded.error_code,
-                        http_status = excluded.http_status;
-                    """.trimIndent(),
-                    arrayOf<Any?>(
-                        id,
-                        pipelineId,
-                        jobId,
-                        attemptNumber,
-                        startedAt,
-                        finishedAt,
-                        outcome,
-                        errorCode,
-                        httpStatus,
-                    ),
+                val updateValues = ContentValues().apply {
+                    putNullableLong("finished_at", finishedAt)
+                    putNullableString("outcome", outcome)
+                    putNullableString("error_code", errorCode)
+                    putNullableLong("http_status", httpStatus)
+                }
+                val updated = database.update(
+                    "media_attempts",
+                    updateValues,
+                    "pipeline_id = ? AND id = ?",
+                    arrayOf(pipelineId, id),
                 )
+                if (updated == 0) {
+                    val insertValues = ContentValues(updateValues).apply {
+                        put("id", id)
+                        put("pipeline_id", pipelineId)
+                        put("job_id", jobId)
+                        put("attempt_number", attemptNumber)
+                        put("started_at", startedAt)
+                    }
+                    database.insertOrThrow("media_attempts", null, insertValues)
+                }
                 database.setTransactionSuccessful()
             } finally {
                 database.endTransaction()
