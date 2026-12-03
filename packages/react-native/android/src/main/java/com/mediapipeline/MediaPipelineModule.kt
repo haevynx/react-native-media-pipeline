@@ -21,6 +21,7 @@ class MediaPipelineModule(
 
     private val workScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val stager = FileStager(reactContext.applicationContext)
+    private val backgroundScheduler = WorkManagerTransferScheduler(reactContext.applicationContext)
 
     private val store: SQLiteStore = SQLiteStore(
         context = reactContext.applicationContext,
@@ -85,7 +86,7 @@ class MediaPipelineModule(
         val map = Arguments.createMap().apply {
             putString("platform", "android")
             putString("osVersion", Build.VERSION.RELEASE ?: Build.VERSION.SDK_INT.toString())
-            putBoolean("supportsBackground", false)
+            putBoolean("supportsBackground", true)
             putBoolean("supportsPause", false)
             putBoolean("supportsMultipart", true)
             putInt("maxRecommendedConcurrency", 3)
@@ -270,10 +271,26 @@ class MediaPipelineModule(
             rejectPromise(promise, e)
             return
         }
+        val useBackground = request.hasKey("background") &&
+            !request.isNull("background") &&
+            request.getBoolean("background")
+        val notifChannelId = if (request.hasKey("androidNotificationChannelId") && !request.isNull("androidNotificationChannelId")) {
+            request.getString("androidNotificationChannelId")
+        } else null
+        val notifTitle = if (request.hasKey("androidNotificationTitle") && !request.isNull("androidNotificationTitle")) {
+            request.getString("androidNotificationTitle")
+        } else null
+        val notifText = if (request.hasKey("androidNotificationText") && !request.isNull("androidNotificationText")) {
+            request.getString("androidNotificationText")
+        } else null
 
         workScope.launch {
             try {
-                val nativeTaskId = engine.startTransfer(pipelineId, params)
+                val nativeTaskId = if (useBackground) {
+                    backgroundScheduler.enqueue(pipelineId, params, notifChannelId, notifTitle, notifText)
+                } else {
+                    engine.startTransfer(pipelineId, params)
+                }
                 val map = Arguments.createMap().apply {
                     putString("nativeTaskId", nativeTaskId)
                 }
@@ -287,7 +304,11 @@ class MediaPipelineModule(
     override fun cancelTransfer(pipelineId: String, nativeTaskId: String, promise: Promise) {
         workScope.launch {
             try {
-                engine.cancelTransfer(pipelineId, nativeTaskId)
+                if (nativeTaskId.startsWith("android-bg-")) {
+                    backgroundScheduler.cancel(pipelineId, nativeTaskId)
+                } else {
+                    engine.cancelTransfer(pipelineId, nativeTaskId)
+                }
                 promise.resolve(null)
             } catch (e: Exception) {
                 rejectPromise(promise, e)
@@ -298,7 +319,8 @@ class MediaPipelineModule(
     override fun getActiveTransfers(pipelineId: String, promise: Promise) {
         workScope.launch {
             try {
-                val transfers = engine.getActiveTransfers(pipelineId)
+                val transfers = engine.getActiveTransfers(pipelineId) +
+                    backgroundScheduler.getActiveTransfers(pipelineId)
                 val array = Arguments.createArray()
                 for (t in transfers) {
                     val map = Arguments.createMap().apply {
