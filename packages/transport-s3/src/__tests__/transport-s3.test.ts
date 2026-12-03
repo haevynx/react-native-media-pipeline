@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   createS3MultipartCoordinator,
   createS3PresignedResolver,
+  createS3ResponseVerifier,
   MIN_S3_PART_SIZE_BYTES,
   verifyS3Response,
 } from '../index';
@@ -139,5 +140,39 @@ describe('@rn-media-pipeline/transport-s3', () => {
       failingCoordinator.execute({ job: makeJob('j-fail'), totalBytes: 6 * 1024 * 1024 }),
     ).rejects.toThrow('part 1 network drop');
     expect(abort).toHaveBeenCalledWith({ uploadId: 'up-fail', key: 'uploads/fail.jpg' });
+  });
+
+  it('supports configurable response verification (CORS requireEtag: false, SHA-256 checksum, customVerify)', async () => {
+    const job = makeJob('j-verify');
+
+    // CORS setup where ETag is not exposed
+    const corsVerifier = createS3ResponseVerifier({ requireEtag: false });
+    await expect(corsVerifier({ job, httpStatus: 200, headers: {} })).resolves.toBeUndefined();
+
+    // SHA-256 checksum validation
+    const checksumVerifier = createS3ResponseVerifier({
+      requireEtag: false,
+      expectedChecksumSha256: 'abc123==',
+    });
+    await expect(
+      checksumVerifier({
+        job,
+        httpStatus: 200,
+        headers: { 'x-amz-checksum-sha256': 'abc123==' },
+      }),
+    ).resolves.toBeUndefined();
+    await expect(
+      checksumVerifier({
+        job,
+        httpStatus: 200,
+        headers: { 'x-amz-checksum-sha256': 'wrong==' },
+      }),
+    ).rejects.toThrow(/checksum mismatch/i);
+
+    // Custom backend verifier
+    const customVerify = vi.fn();
+    const customVerifier = createS3ResponseVerifier({ requireEtag: false, customVerify });
+    await customVerifier({ job, httpStatus: 201, headers: {} });
+    expect(customVerify).toHaveBeenCalledTimes(1);
   });
 });

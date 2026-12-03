@@ -283,8 +283,8 @@
       <section class="metrics-strip" aria-label="Verified project metrics">
         <div class="container metrics-grid">
           <div class="metric-card">
-            <div class="metric-value">119 Tests</div>
-            <div class="metric-label">74 TS · 17 Swift XCTest · 28 Kotlin (API 24 &amp; 34)</div>
+            <div class="metric-value">120 Tests</div>
+            <div class="metric-label">75 TS · 17 Swift XCTest · 28 Kotlin (API 24 &amp; 34)</div>
           </div>
           <div class="metric-card">
             <div class="metric-value">RN &ge; 0.76</div>
@@ -852,7 +852,10 @@ func application(
                 </div>
                 <pre class="code-pre" data-lang="ts"><code>import { createMediaPipeline } from 'react-native-media-pipeline';
 import { createImageProcessor } from '@rn-media-pipeline/processor-image';
-import { createS3PresignedPutResolver, verifyS3Response } from '@rn-media-pipeline/transport-s3';
+import {
+  createS3PresignedResolver,
+  createS3ResponseVerifier,
+} from '@rn-media-pipeline/transport-s3';
 
 const pipeline = createMediaPipeline({
   pipelineId: 's3-photos',
@@ -865,16 +868,18 @@ const pipeline = createMediaPipeline({
       exifPolicy: 'keep_orientation', // strips GPS & camera metadata
     }),
   ],
-  resolveRequest: createS3PresignedPutResolver({
-    getPresignedPut: async (job) =&gt; {
+  resolveRequest: createS3PresignedResolver({
+    getPresignedUpload: async (job) =&gt; {
       const res = await api.post('/uploads/presign', {
         fileName: job.source.fileName,
         contentType: job.source.mimeType,
       });
-      return { url: res.url, headers: res.headers };
+      return { mode: 'put', url: res.url, headers: res.headers };
     },
   }),
-  verifyResponse: verifyS3Response,
+  verifyResponse: createS3ResponseVerifier({
+    requireEtag: true, // set false if CORS hides ETag
+  }),
 });</code></pre>
               </div>
             </div>
@@ -1026,8 +1031,8 @@ console.log(JSON.stringify(snapshot, null, 2));</code></pre>
             >
               <span class="pkg-name">@rn-media-pipeline/transport-s3</span>
               <p class="pkg-desc">
-                Presigned PUT/POST resolvers, S3 response verification, and &ge; 5 MiB multipart
-                upload coordinator for S3, R2, and MinIO.
+                Presigned PUT/POST resolver, configurable response/SHA-256 validation, and
+                single-run &ge; 5 MiB multipart coordinator for S3, R2, and MinIO.
               </p>
               <div class="pkg-foot">
                 <span>v0.5.0-beta.0</span>

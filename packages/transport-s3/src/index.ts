@@ -57,36 +57,105 @@ export function createS3PresignedResolver(options: S3PresignedResolverOptions): 
   };
 }
 
-function findEtagHeader(headers: Record<string, string>): string | undefined {
+function findHeader(headers: Record<string, string>, name: string): string | undefined {
+  const lower = name.toLowerCase();
   for (const [k, v] of Object.entries(headers)) {
-    if (k.toLowerCase() === 'etag' && v.trim().length > 0) {
+    if (k.toLowerCase() === lower && v.trim().length > 0) {
       return v.trim();
     }
   }
   return undefined;
 }
 
-/**
- * Verifies an S3-compatible upload response: requires a 2xx HTTP status and a non-empty ETag header.
- */
-export async function verifyS3Response(ctx: VerifyResponseContext): Promise<void> {
-  if (ctx.httpStatus < 200 || ctx.httpStatus >= 300) {
-    throw new MediaPipelineError({
-      code: 'HTTP_ERROR',
-      message: `S3 upload failed with HTTP ${ctx.httpStatus}`,
-      httpStatus: ctx.httpStatus,
-      retryable: ctx.httpStatus >= 500 || ctx.httpStatus === 429,
-    });
-  }
-  if (!findEtagHeader(ctx.headers)) {
-    throw new MediaPipelineError({
-      code: 'HTTP_ERROR',
-      message: 'S3 upload response missing ETag header',
-      httpStatus: ctx.httpStatus,
-      retryable: true,
-    });
-  }
+export interface S3ResponseVerifierOptions {
+  /**
+   * Require a non-empty `ETag` response header (default: `true`).
+   * Set to `false` when uploading to S3-compatible providers or CORS configurations
+   * that do not expose `ETag` to clients.
+   */
+  requireEtag?: boolean;
+  /**
+   * Optional expected base64 SHA-256 checksum to compare against the provider's
+   * `x-amz-checksum-sha256` response header for cryptographic integrity verification.
+   */
+  expectedChecksumSha256?:
+    | string
+    | ((ctx: VerifyResponseContext) => string | undefined | Promise<string | undefined>);
+  /** Optional custom backend-specific response validation hook. */
+  customVerify?: (ctx: VerifyResponseContext) => void | Promise<void>;
 }
+
+/**
+ * Creates a configurable S3-compatible HTTP response validator.
+ *
+ * Note: Checking HTTP 2xx + `ETag` validates the HTTP response itself, not full-file
+ * cryptographic integrity (multipart or KMS-encrypted ETags are not plain MD5 digests).
+ * Pass `expectedChecksumSha256` or `customVerify` when end-to-end integrity checks are required.
+ */
+export function createS3ResponseVerifier(
+  options: S3ResponseVerifierOptions = {},
+): (ctx: VerifyResponseContext) => Promise<void> {
+  const requireEtag = options.requireEtag ?? true;
+
+  return async (ctx: VerifyResponseContext): Promise<void> => {
+    if (ctx.httpStatus < 200 || ctx.httpStatus >= 300) {
+      throw new MediaPipelineError({
+        code: 'HTTP_ERROR',
+        message: `S3 upload failed with HTTP ${ctx.httpStatus}`,
+        httpStatus: ctx.httpStatus,
+        retryable: ctx.httpStatus >= 500 || ctx.httpStatus === 429,
+      });
+    }
+
+    if (requireEtag && !findHeader(ctx.headers, 'etag')) {
+      throw new MediaPipelineError({
+        code: 'HTTP_ERROR',
+        message: 'S3 upload response missing ETag header',
+        httpStatus: ctx.httpStatus,
+        retryable: true,
+      });
+    }
+
+    if (options.expectedChecksumSha256 !== undefined) {
+      const expected =
+        typeof options.expectedChecksumSha256 === 'function'
+          ? await options.expectedChecksumSha256(ctx)
+          : options.expectedChecksumSha256;
+      if (expected) {
+        const actual = findHeader(ctx.headers, 'x-amz-checksum-sha256');
+        if (!actual) {
+          throw new MediaPipelineError({
+            code: 'HTTP_ERROR',
+            message: 'S3 upload response missing x-amz-checksum-sha256 header',
+            httpStatus: ctx.httpStatus,
+            retryable: true,
+          });
+        }
+        if (actual !== expected.trim()) {
+          throw new MediaPipelineError({
+            code: 'HTTP_ERROR',
+            message: 'S3 upload SHA-256 checksum mismatch',
+            httpStatus: ctx.httpStatus,
+            retryable: true,
+          });
+        }
+      }
+    }
+
+    if (options.customVerify) {
+      await options.customVerify(ctx);
+    }
+  };
+}
+
+/**
+ * Default S3-compatible HTTP response validator (requires HTTP 2xx and a non-empty `ETag` header).
+ *
+ * This performs basic HTTP response validation — not full-file checksum verification.
+ * Use `createS3ResponseVerifier({ requireEtag, expectedChecksumSha256, customVerify })`
+ * when CORS hides `ETag` or when you need SHA-256 integrity checks.
+ */
+export const verifyS3Response = createS3ResponseVerifier({ requireEtag: true });
 
 export interface S3MultipartCompletedPart {
   partNumber: number;
@@ -132,6 +201,14 @@ export interface S3MultipartCoordinator {
   }): Promise<{ uploadId: string; key: string; etag: string; parts: S3MultipartCompletedPart[] }>;
 }
 
+/**
+ * Single-run in-memory S3 multipart upload coordinator (initiates session, uploads >= 5 MiB
+ * parts sequentially, completes, or aborts on error).
+ *
+ * Note: Part ETags are held in memory for the current execution and are NOT yet persisted to
+ * SQLite across app restarts. Durable restart-resumable S3 multipart is planned for v0.6;
+ * for restart-resumable chunked uploads today, use `@rn-media-pipeline/transport-tus`.
+ */
 export function createS3MultipartCoordinator(
   options: S3MultipartCoordinatorOptions,
 ): S3MultipartCoordinator {
