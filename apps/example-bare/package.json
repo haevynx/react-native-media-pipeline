@@ -9,6 +9,7 @@
     "lint": "biome lint src"
   },
   "dependencies": {
+    "@media-pipeline/processor-image": "workspace:*",
     "react-native-media-pipeline": "workspace:*"
   },
   "peerDependencies": {

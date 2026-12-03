@@ -26,6 +26,9 @@ importers:
 
   apps/example-bare:
     dependencies:
+      '@media-pipeline/processor-image':
+        specifier: workspace:*
+        version: link:../../packages/processor-image
       react:
         specifier: '>=18.3.0'
         version: 19.3.1
