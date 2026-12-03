@@ -410,9 +410,11 @@ class HttpTransferEngine(
     ) {
         val buffer = ByteArray(STREAM_CHUNK_SIZE)
         var sent = 0L
-        var lastJsEmitMs = 0L
-        var lastDbWriteMs = 0L
+        var lastJsEmitNs = 0L
+        var lastDbWriteNs = 0L
         var lastDbBytes = 0L
+        val jsThrottleNs = JS_PROGRESS_THROTTLE_MS * 1_000_000L
+        val dbThrottleNs = DB_PROGRESS_THROTTLE_MS * 1_000_000L
 
         while (true) {
             if (entry.cancelled.get() || !scope.isActive) {
@@ -425,11 +427,11 @@ class HttpTransferEngine(
             sent += read
             entry.bytesSent.set(sent)
 
-            val now = System.currentTimeMillis()
+            val nowNs = System.nanoTime()
             val isComplete = totalBytes > 0L && sent >= totalBytes
 
-            if (now - lastJsEmitMs >= JS_PROGRESS_THROTTLE_MS || isComplete) {
-                lastJsEmitMs = now
+            if (lastJsEmitNs == 0L || nowNs - lastJsEmitNs >= jsThrottleNs || isComplete) {
+                lastJsEmitNs = nowNs
                 onProgress(
                     NativeTransferProgressEvent(
                         pipelineId = entry.pipelineId,
@@ -447,18 +449,19 @@ class HttpTransferEngine(
                 0.0
             }
             if (
-                now - lastDbWriteMs >= DB_PROGRESS_THROTTLE_MS ||
+                lastDbWriteNs == 0L ||
+                nowNs - lastDbWriteNs >= dbThrottleNs ||
                 pctDelta >= DB_PROGRESS_DELTA_THRESHOLD ||
                 isComplete
             ) {
-                lastDbWriteMs = now
+                lastDbWriteNs = nowNs
                 lastDbBytes = sent
                 store.updateTransferProgress(
                     pipelineId = entry.pipelineId,
                     nativeTaskId = entry.nativeTaskId,
                     bytesSent = sent,
                     totalBytes = totalBytes,
-                    updatedAt = now,
+                    updatedAt = System.currentTimeMillis(),
                 )
             }
         }

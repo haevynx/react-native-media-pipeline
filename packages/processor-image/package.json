@@ -1,0 +1,50 @@
+{
+  "name": "@media-pipeline/processor-image",
+  "version": "0.2.0-alpha.0",
+  "description": "OS-native image validation, resizing, compression, and EXIF policy processor for react-native-media-pipeline",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src/specs",
+    "ios",
+    "android",
+    "MediaPipelineImageProcessor.podspec",
+    "LICENSE",
+    "README.md"
+  ],
+  "codegenConfig": {
+    "name": "RNMediaPipelineImageProcessorSpec",
+    "type": "modules",
+    "jsSrcsDir": "src/specs",
+    "android": {
+      "javaPackageName": "com.mediapipeline.image"
+    }
+  },
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@media-pipeline/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react-native": ">=0.76.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1"
+  }
+}

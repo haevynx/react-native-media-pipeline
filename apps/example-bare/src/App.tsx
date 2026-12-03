@@ -1,3 +1,4 @@
+import { createImageProcessor } from '@media-pipeline/processor-image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
@@ -26,10 +27,25 @@ export interface DiagnosticEntry {
 
 const DEFAULT_UPLOAD_ENDPOINT = 'https://uploads.example.test/v1/media';
 
-export function createBareExamplePipeline(endpoint = DEFAULT_UPLOAD_ENDPOINT): MediaPipeline {
+export function createBareExamplePipeline(
+  endpoint = DEFAULT_UPLOAD_ENDPOINT,
+  enableImageProcessing = true,
+): MediaPipeline {
   return createMediaPipeline({
     pipelineId: 'example-bare',
     concurrency: 2,
+    prepareConcurrency: 2,
+    processors: enableImageProcessing
+      ? [
+          createImageProcessor({
+            maxWidth: 1920,
+            maxHeight: 1920,
+            quality: 0.82,
+            format: 'jpeg',
+            exifPolicy: 'strip',
+          }),
+        ]
+      : [],
     retry: {
       maxAttempts: 3,
       initialDelayMs: 500,

@@ -1,16 +1,17 @@
 # react-native-media-pipeline
 
-> **Status:** Early development (`v0.1.0-alpha` in progress). Not yet published to npm; APIs and native modules are being built out incrementally.
+> **Status:** Early development (`v0.2.0-alpha` in progress). Not yet published to npm; APIs and native modules are being built out incrementally.
 
 One pipeline. Any media. Any backend. Reliable execution.
 
 `react-native-media-pipeline` is a TypeScript-first, New Architecture React Native toolkit for preparing, queueing, persisting, uploading, and recovering media jobs.
 
-## Planned Architecture
+## Architecture & Packages
 
-- **`@media-pipeline/core`** _(pure TypeScript, zero React Native dependencies)_ — Deterministic job state machine, bounded-concurrency scheduler, retry policy with jitter and `Retry-After` support, redacted diagnostics, and startup reconciler.
+- **`@media-pipeline/core`** _(pure TypeScript, zero React Native dependencies)_ — Deterministic job state machine, bounded upload & preparation concurrency (`concurrency`, `prepareConcurrency`), retry policy with jitter and `Retry-After` support, redacted diagnostics, and startup reconciler.
 - **`react-native-media-pipeline`** _(React Native New Architecture TurboModule + Expo Config Plugin)_ — Batteries-included runtime bridging `@media-pipeline/core` to OS-native SQLite persistence (`sqlite3` on iOS, `SQLiteOpenHelper` on Android) and streaming HTTP transfers.
-- **`@media-pipeline/testing`** — In-memory storage fakes, deterministic clock, and fault-injection transport for unit and integration testing.
+- **`@media-pipeline/processor-image`** _(optional OS-native image processor)_ — Magic-byte validation, memory-efficient downsampling & compression, and privacy-first EXIF stripping (`strip` / `keep_orientation` / `keep_all`) using iOS `ImageIO` and Android `BitmapFactory` + `ExifInterface`.
+- **`@media-pipeline/testing`** — In-memory storage fakes, deterministic clock, local HTTP test server, and fault-injection transport for unit and integration testing.
 
 ## Design Goals & Constraints
 

@@ -55,8 +55,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run Swift Package tests
+      - name: Run react-native Swift Package tests
         working-directory: packages/react-native/ios
+        run: swift test
+
+      - name: Run processor-image Swift Package tests
+        working-directory: packages/processor-image/ios
         run: swift test
 
   android-unit-tests:
@@ -77,6 +81,10 @@ jobs:
         with:
           gradle-version: "8.14.3"
 
-      - name: Run Android unit tests
+      - name: Run react-native Android unit tests
         working-directory: packages/react-native/android
+        run: gradle testDebugUnitTest
+
+      - name: Run processor-image Android unit tests
+        working-directory: packages/processor-image/android
         run: gradle testDebugUnitTest

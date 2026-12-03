@@ -45,6 +45,61 @@ export const DEFAULT_RETENTION_POLICY: RetentionPolicy = {
   maxCompletedJobs: 500,
 };
 
+export const DEFAULT_PREPARE_CONCURRENCY = 2;
+
+class PrepareSemaphore {
+  private active = 0;
+  private readonly max: number;
+  private readonly waiters: Array<{ resolve: () => void; reject: (err: unknown) => void }> = [];
+
+  constructor(max: number) {
+    if (!Number.isFinite(max) || max < 1) {
+      throw new RangeError(`prepareConcurrency must be a finite number >= 1, received ${max}`);
+    }
+    this.max = Math.floor(max);
+  }
+
+  async acquire(signal: AbortSignal): Promise<void> {
+    if (signal.aborted) {
+      throw new MediaPipelineError({ code: 'CANCELLED', message: 'Processing cancelled' });
+    }
+    if (this.active < this.max) {
+      this.active += 1;
+      return;
+    }
+    return new Promise<void>((resolve, reject) => {
+      const onAbort = () => {
+        const idx = this.waiters.findIndex((w) => w.resolve === entry.resolve);
+        if (idx !== -1) {
+          this.waiters.splice(idx, 1);
+        }
+        reject(new MediaPipelineError({ code: 'CANCELLED', message: 'Processing cancelled' }));
+      };
+      const entry = {
+        resolve: () => {
+          signal.removeEventListener('abort', onAbort);
+          this.active += 1;
+          resolve();
+        },
+        reject: (err: unknown) => {
+          signal.removeEventListener('abort', onAbort);
+          reject(err);
+        },
+      };
+      signal.addEventListener('abort', onAbort, { once: true });
+      this.waiters.push(entry);
+    });
+  }
+
+  release(): void {
+    if (this.active > 0) {
+      this.active -= 1;
+    }
+    const next = this.waiters.shift();
+    next?.resolve();
+  }
+}
+
 const MAX_RESPONSE_BODY_SAFE_CHARS = 16 * 1024;
 const ALLOWED_SOURCE_SCHEMES_REGEX = /^(file|content):\/\//i;
 const PHOTOKIT_SCHEME_REGEX = /^ph:\/\//i;
@@ -65,6 +120,7 @@ export interface CorePipelineOptions {
   stager?: FileStagerAdapter;
   processors?: ProcessorAdapter[];
   concurrency?: number;
+  prepareConcurrency?: number;
   retry?: Partial<RetryPolicy>;
   retention?: Partial<RetentionPolicy>;
   stagingMode?: StagingMode;
@@ -228,6 +284,8 @@ export function createCorePipeline(options: CorePipelineOptions): MediaPipeline 
   const stager = options.stager;
   const processors = options.processors ?? [];
   const concurrency = options.concurrency ?? DEFAULT_MAX_CONCURRENCY;
+  const prepareConcurrency = options.prepareConcurrency ?? DEFAULT_PREPARE_CONCURRENCY;
+  const prepareSemaphore = new PrepareSemaphore(prepareConcurrency);
   const defaultStagingMode: StagingMode = options.stagingMode ?? 'auto';
   const resolveRequest = options.resolveRequest;
   const verifyResponse = options.verifyResponse;
@@ -252,6 +310,7 @@ export function createCorePipeline(options: CorePipelineOptions): MediaPipeline 
   let disposed = false;
   let unsubTransportProgress: (() => void) | undefined;
   let unsubTransportStateChange: (() => void) | undefined;
+  let unsubStorageRecovered: (() => void) | undefined;
 
   const activeNativeTasks = new Map<string, string>(); // jobId -> nativeTaskId
   const activeUploadingJobs = new Set<string>(); // synchronous gate for progress events
@@ -412,9 +471,19 @@ export function createCorePipeline(options: CorePipelineOptions): MediaPipeline 
         const controller = new AbortController();
         activeProcessors.set(job.id, controller);
         let currentUri = job.workingUri ?? job.source.uri;
+        // On retry_wait, if the previously prepared/staged working file disappeared, re-prepare from source.uri
+        if (job.workingUri && stager?.fileExists) {
+          const exists = await stager.fileExists(job.workingUri).catch(() => false);
+          if (!exists) {
+            currentUri = job.source.uri;
+          }
+        }
         let preparedSizeBytes = job.preparedSizeBytes;
+        let acquiredPrepareSlot = false;
 
         try {
+          await prepareSemaphore.acquire(controller.signal);
+          acquiredPrepareSlot = true;
           for (const processor of processors) {
             const result = await processor.process({
               pipelineId,
@@ -431,11 +500,13 @@ export function createCorePipeline(options: CorePipelineOptions): MediaPipeline 
           activeProcessors.delete(job.id);
           if (controller.signal.aborted) {
             await cleanupWorkingFile(currentUri, job.source.uri);
+            scheduler.cancelScheduled(jobId);
             scheduler.releaseSlot(jobId);
             return;
           }
           const latest = await storage.getJob(pipelineId, job.id);
           if (!latest || isTerminalStatus(latest.status)) {
+            scheduler.cancelScheduled(jobId);
             scheduler.releaseSlot(jobId);
             return;
           }
@@ -452,6 +523,9 @@ export function createCorePipeline(options: CorePipelineOptions): MediaPipeline 
           return;
         } finally {
           activeProcessors.delete(job.id);
+          if (acquiredPrepareSlot) {
+            prepareSemaphore.release();
+          }
         }
 
         // Re-check if cancelled while processors ran
@@ -783,6 +857,7 @@ export function createCorePipeline(options: CorePipelineOptions): MediaPipeline 
         updatedAt: clock.now(),
       });
       await cleanupWorkingFile(originalWorkingUri, currentJob.source.uri);
+      scheduler.cancelScheduled(job.id);
       scheduler.releaseSlot(job.id);
 
       if (completedJob) {
@@ -849,6 +924,7 @@ export function createCorePipeline(options: CorePipelineOptions): MediaPipeline 
         updatedAt: clock.now(),
       });
       await cleanupWorkingFile(originalWorkingUri, job.source.uri);
+      scheduler.cancelScheduled(job.id);
       scheduler.releaseSlot(job.id);
 
       if (cancelledJob) {
@@ -924,6 +1000,14 @@ export function createCorePipeline(options: CorePipelineOptions): MediaPipeline 
 
       await storage.initialize(pipelineId, { retention: retentionPolicy });
 
+      if (!unsubStorageRecovered && storage.onStorageRecovered) {
+        unsubStorageRecovered = storage.onStorageRecovered(pipelineId, (event) => {
+          if (event.pipelineId !== pipelineId) {
+            return;
+          }
+          eventBus.emit('storage_recovered', event);
+        });
+      }
       if (!unsubTransportProgress) {
         unsubTransportProgress = transport.onProgress(handleTransportProgress);
       }
@@ -944,6 +1028,8 @@ export function createCorePipeline(options: CorePipelineOptions): MediaPipeline 
       }
       disposed = true;
 
+      unsubStorageRecovered?.();
+      unsubStorageRecovered = undefined;
       unsubTransportProgress?.();
       unsubTransportProgress = undefined;
       unsubTransportStateChange?.();

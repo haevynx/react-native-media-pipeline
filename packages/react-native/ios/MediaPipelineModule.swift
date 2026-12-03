@@ -83,13 +83,8 @@ public final class MediaPipelineModule: NSObject {
         _ resolve: @escaping (NSDictionary) -> Void,
         reject: @escaping (String, String, NSError?) -> Void
     ) {
-        let osVersion: String
-        #if canImport(UIKit)
-        osVersion = UIDevice.current.systemVersion
-        #else
         let v = ProcessInfo.processInfo.operatingSystemVersion
-        osVersion = "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
-        #endif
+        let osVersion = "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
 
         let payload: [String: Any] = [
             "platform": "ios",
