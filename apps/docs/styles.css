@@ -339,14 +339,14 @@ button {
   display: flex;
 }
 
-.mobile-drawer a {
+.mobile-drawer > a {
   padding: 10px 14px;
   border-radius: var(--radius-sm);
   font-weight: 500;
   color: var(--text-secondary);
 }
 
-.mobile-drawer a:hover {
+.mobile-drawer > a:hover {
   background: var(--accent-soft);
   color: var(--text-primary);
 }
@@ -359,8 +359,9 @@ button {
     display: inline;
   }
   .mobile-menu-btn,
-  .mobile-drawer {
-    display: none !important;
+  .mobile-drawer,
+  .mobile-drawer.open {
+    display: none;
   }
 }
 
@@ -894,11 +895,13 @@ button {
 }
 
 .state-flow {
+  border: 0;
+  padding: 0;
+  margin: 0 0 20px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 20px;
 }
 
 .state-node {
@@ -1477,8 +1480,8 @@ button {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
   }
 }

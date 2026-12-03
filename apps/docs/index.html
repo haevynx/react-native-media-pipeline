@@ -92,13 +92,13 @@
             title="Toggle light or dark theme"
           >
             <span class="icon-sun" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <circle cx="12" cy="12" r="4" />
                 <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
               </svg>
             </span>
             <span class="icon-moon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
               </svg>
             </span>
@@ -204,7 +204,7 @@
           </div>
 
           <!-- Interactive Pipeline Recovery Simulator -->
-          <div class="sim-card" aria-label="Interactive upload recovery simulator">
+          <section class="sim-card" aria-label="Interactive upload recovery simulator">
             <div class="sim-header">
               <div class="sim-dots" aria-hidden="true">
                 <span class="sim-dot"></span>
@@ -249,7 +249,7 @@
                 <button type="button" class="sim-btn" data-sim="complete">Complete Flow</button>
               </div>
             </div>
-          </div>
+          </section>
         </div>
       </section>
 
@@ -295,7 +295,8 @@
               <span class="arch-hint">Click any state to inspect invariants</span>
             </div>
 
-            <div class="state-flow" role="group" aria-label="Pipeline job states">
+            <fieldset class="state-flow">
+              <legend class="sr-only">Pipeline job states</legend>
               <button type="button" class="state-node" data-state="queued">queued</button>
               <span class="state-arrow" aria-hidden="true">&rarr;</span>
               <button type="button" class="state-node" data-state="preparing">preparing</button>
@@ -307,14 +308,15 @@
               <button type="button" class="state-node" data-state="verifying">verifying</button>
               <span class="state-arrow" aria-hidden="true">&rarr;</span>
               <button type="button" class="state-node terminal" data-state="completed">completed</button>
-            </div>
+            </fieldset>
 
-            <div class="state-flow" role="group" aria-label="Branch and terminal states">
+            <fieldset class="state-flow">
+              <legend class="sr-only">Branch and terminal states</legend>
               <button type="button" class="state-node branch" data-state="retry_wait">retry_wait</button>
               <button type="button" class="state-node branch" data-state="paused">paused</button>
               <button type="button" class="state-node branch" data-state="failed">failed</button>
               <button type="button" class="state-node branch" data-state="cancelled">cancelled</button>
-            </div>
+            </fieldset>
 
             <div class="state-detail" id="state-detail" aria-live="polite">
               <div>
@@ -405,7 +407,7 @@
           <div class="bento-grid">
             <article class="bento-card">
               <div class="bento-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <ellipse cx="12" cy="5" rx="9" ry="3" />
                   <path d="M3 5v14a9 3 0 0 0 18 0V5" />
                   <path d="M3 12a9 3 0 0 0 18 0" />
@@ -422,7 +424,7 @@
 
             <article class="bento-card">
               <div class="bento-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                   <polyline points="17 8 12 3 7 8" />
                   <line x1="12" x2="12" y1="3" y2="15" />
@@ -439,7 +441,7 @@
 
             <article class="bento-card">
               <div class="bento-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
                   <circle cx="9" cy="9" r="2" />
                   <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
@@ -456,7 +458,7 @@
 
             <article class="bento-card">
               <div class="bento-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
                 </svg>
               </div>
@@ -470,7 +472,7 @@
 
             <article class="bento-card">
               <div class="bento-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
                   <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                 </svg>
@@ -486,7 +488,7 @@
 
             <article class="bento-card">
               <div class="bento-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M12 20h9" />
                   <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
                 </svg>
