@@ -34,6 +34,7 @@ export interface StagedFileResult {
 export interface FileStagerAdapter {
   stageSourceFile(pipelineId: string, jobId: string, sourceUri: string): Promise<StagedFileResult>;
   deleteWorkingFile(workingUri: string): Promise<void>;
+  fileExists?(uri: string): Promise<boolean>;
 }
 
 export interface StorageInitConfig {
@@ -70,6 +71,10 @@ export interface StorageAdapter {
   recordAttempt(pipelineId: string, attempt: MediaAttemptRecord): Promise<void>;
   listAttemptsForJob(pipelineId: string, jobId: string): Promise<MediaAttemptRecord[]>;
   prune(pipelineId: string, retention: RetentionPolicy, nowMs: number): Promise<number>;
+  onStorageRecovered?(
+    pipelineId: string,
+    listener: (event: { pipelineId: string; reason: string; backupPath?: string }) => void,
+  ): () => void;
 }
 
 export interface TransportCapabilities {
@@ -149,6 +154,7 @@ export interface ProcessorResult {
   mimeType?: string;
   fileName?: string;
   sizeBytes?: number;
+  metadataModified?: boolean;
 }
 
 export interface ProcessorAdapter {

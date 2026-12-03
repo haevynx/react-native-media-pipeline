@@ -182,7 +182,12 @@ export class JobScheduler {
       }
       this.activeJobs.add(next.job.id);
       const dispatch = next.onDispatch ?? this.defaultOnDispatch;
-      dispatch?.(next.job);
+      try {
+        dispatch?.(next.job);
+      } catch (err) {
+        this.activeJobs.delete(next.job.id);
+        throw err;
+      }
     }
   }
 }

@@ -32,12 +32,12 @@ export class NativeSQLiteStorage implements StorageAdapter {
 
   async updateJobStatus(pipelineId: string, update: JobStatusUpdate): Promise<MediaJob | null> {
     const raw = await this.nativeModule.storeUpdateJobStatus(pipelineId, JSON.stringify(update));
-    return raw === null ? null : (JSON.parse(raw) as MediaJob);
+    return raw == null ? null : (JSON.parse(raw) as MediaJob);
   }
 
   async getJob(pipelineId: string, id: string): Promise<MediaJob | null> {
     const raw = await this.nativeModule.storeGetJob(pipelineId, id);
-    return raw === null ? null : (JSON.parse(raw) as MediaJob);
+    return raw == null ? null : (JSON.parse(raw) as MediaJob);
   }
 
   async listJobs(pipelineId: string, filter?: ListJobsFilter): Promise<MediaJob[]> {
@@ -58,7 +58,7 @@ export class NativeSQLiteStorage implements StorageAdapter {
     jobId: string,
   ): Promise<MediaTransferRecord | null> {
     const raw = await this.nativeModule.storeGetLatestTransferForJob(pipelineId, jobId);
-    return raw === null ? null : (JSON.parse(raw) as MediaTransferRecord);
+    return raw == null ? null : (JSON.parse(raw) as MediaTransferRecord);
   }
 
   async listTransfersForPipeline(pipelineId: string): Promise<MediaTransferRecord[]> {
