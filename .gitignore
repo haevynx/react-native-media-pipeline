@@ -32,6 +32,8 @@ yarn-error.log*
 # Native iOS / Android
 ios/Pods/
 ios/build/
+ios/.build/
+.build/
 ios/*.xcworkspace/xcuserdata/
 xcuserdata/
 DerivedData/
