@@ -1,8 +1,14 @@
 # react-native-media-pipeline
 
 [![CI](https://github.com/haevynx/react-native-media-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/haevynx/react-native-media-pipeline/actions/workflows/ci.yml)
+[![npm beta](https://img.shields.io/npm/v/react-native-media-pipeline/beta)](https://www.npmjs.com/package/react-native-media-pipeline)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **Status:** Beta (`v0.4.0-beta` on `main`). Not yet published to npm; ready for physical-device beta validation and community feedback.
+> **Status:** Public Beta (`v0.4.0-beta.0`) published on npm with provenance.
+
+```bash
+npm install react-native-media-pipeline@beta
+```
 
 One pipeline. Any media. Any backend. Reliable execution.
 
