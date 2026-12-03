@@ -2,8 +2,10 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2022", "DOM"],
+    "types": ["node"],
     "noEmit": true,
     "paths": {
+      "@media-pipeline/core": ["./src/index.ts"],
       "@media-pipeline/testing": ["../testing/src/index.ts"]
     }
   },

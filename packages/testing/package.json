@@ -27,6 +27,7 @@
     "@media-pipeline/core": "workspace:*"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "tsup": "^8.5.0"
   }
 }

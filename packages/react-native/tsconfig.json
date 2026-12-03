@@ -4,5 +4,5 @@
     "lib": ["ES2022", "DOM"],
     "noEmit": true
   },
-  "include": ["src", "types"]
+  "include": ["src", "plugin/src", "types"]
 }

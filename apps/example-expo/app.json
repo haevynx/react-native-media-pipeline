@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "MediaPipelineExpoExample",
+    "slug": "media-pipeline-expo-example",
+    "version": "0.1.0",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "com.mediapipeline.example.expo"
+    },
+    "android": {
+      "package": "com.mediapipeline.example.expo"
+    },
+    "plugins": [
+      [
+        "react-native-media-pipeline",
+        {
+          "iosBackgroundSessionIdentifier": "com.mediapipeline.example.expo.bg",
+          "enableBackgroundModes": false
+        }
+      ]
+    ]
+  }
+}
