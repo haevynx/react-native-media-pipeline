@@ -32,5 +32,18 @@
   "devDependencies": {
     "@rn-media-pipeline/testing": "workspace:*",
     "tsup": "^8.5.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haevynx/react-native-media-pipeline.git",
+    "directory": "packages/devtools"
+  },
+  "homepage": "https://github.com/haevynx/react-native-media-pipeline#readme",
+  "bugs": {
+    "url": "https://github.com/haevynx/react-native-media-pipeline/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

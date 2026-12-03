@@ -25,5 +25,18 @@
   },
   "devDependencies": {
     "tsup": "^8.5.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haevynx/react-native-media-pipeline.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/haevynx/react-native-media-pipeline#readme",
+  "bugs": {
+    "url": "https://github.com/haevynx/react-native-media-pipeline/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
