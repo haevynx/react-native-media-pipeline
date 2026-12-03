@@ -355,4 +355,88 @@ describe('startup reconciliation (Cases A–E)', () => {
     expect(betaTransfers[0]?.nativeTaskId).toBe('beta-task-1');
     expect(betaTransfers[0]?.nativeStatus).toBe('running');
   });
+
+  test('live running transfer takes precedence over stale failed storedTransfer and Case E cancels non-reattached running transfers', async () => {
+    const clock = new FakeClock(50_000);
+    const storage = new MemoryStorageAdapter();
+    const transport = new FaultInjectionTransport({ clock });
+    const eventBus = new PipelineEventBus();
+
+    // Job 1: attempt 1 failed (leaving stale failed storedTransfer), attempt 2 is live running
+    await storage.insertJobIfAbsent(
+      DEFAULT_PIPELINE_ID,
+      makeJob({ id: 'job-retry-live', status: 'uploading', attemptCount: 2 }),
+    );
+    await storage.upsertTransfer(
+      DEFAULT_PIPELINE_ID,
+      makeTransfer({
+        id: 'tx-attempt-1',
+        jobId: 'job-retry-live',
+        nativeTaskId: 'stale-failed-task',
+        nativeStatus: 'failed',
+        httpStatus: 503,
+        errorCode: 'HTTP_ERROR',
+        errorMessageSafe: 'Service Unavailable',
+      }),
+    );
+    transport.seedActiveTransfer({
+      pipelineId: DEFAULT_PIPELINE_ID,
+      jobId: 'job-retry-live',
+      nativeTaskId: 'live-attempt-2-task',
+      nativeStatus: 'running',
+      bytesSent: 512,
+      totalBytes: 2_048,
+    });
+
+    // Job 2: has a completed terminalSnapshot AND a lingering stale running task for the same jobId
+    await storage.insertJobIfAbsent(
+      DEFAULT_PIPELINE_ID,
+      makeJob({ id: 'job-completed-plus-stale', status: 'uploading', attemptCount: 2 }),
+    );
+    transport.seedActiveTransfer({
+      pipelineId: DEFAULT_PIPELINE_ID,
+      jobId: 'job-completed-plus-stale',
+      nativeTaskId: 'completed-task-2',
+      nativeStatus: 'completed',
+      bytesSent: 2_048,
+      totalBytes: 2_048,
+      httpStatus: 200,
+    });
+    transport.seedActiveTransfer({
+      pipelineId: DEFAULT_PIPELINE_ID,
+      jobId: 'job-completed-plus-stale',
+      nativeTaskId: 'stale-duplicate-running-task',
+      nativeStatus: 'running',
+      bytesSent: 128,
+      totalBytes: 2_048,
+    });
+
+    const reattached: Array<{ jobId: string; nativeTaskId: string }> = [];
+
+    const report = await reconcilePipeline({
+      pipelineId: DEFAULT_PIPELINE_ID,
+      storage,
+      transport,
+      eventBus,
+      retryPolicy: DEFAULT_RETRY_POLICY,
+      clock,
+      onReattach: (job, nativeTaskId) => {
+        reattached.push({ jobId: job.id, nativeTaskId });
+      },
+    });
+
+    // Job 1 was reattached (Case C), NOT misclassified as failed (Case B)
+    expect(report.reattachedRunning).toBe(1);
+    expect(report.reconciledFailed).toBe(0);
+    expect(reattached).toEqual([{ jobId: 'job-retry-live', nativeTaskId: 'live-attempt-2-task' }]);
+    expect((await storage.getJob(DEFAULT_PIPELINE_ID, 'job-retry-live'))?.status).toBe('uploading');
+
+    // Job 2 transitioned to completed (Case A) and its non-reattached running task was cancelled (Case E)
+    expect(report.reconciledCompleted).toBe(1);
+    expect(report.cancelledOrphans).toBe(1);
+    expect((await storage.getJob(DEFAULT_PIPELINE_ID, 'job-completed-plus-stale'))?.status).toBe(
+      'completed',
+    );
+    expect(transport.getCancelledTaskIds()).toEqual(['stale-duplicate-running-task']);
+  });
 });

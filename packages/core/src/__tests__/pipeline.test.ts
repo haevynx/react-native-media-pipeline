@@ -519,4 +519,73 @@ describe('MediaPipeline orchestrator', () => {
 
     await pipeline.dispose();
   });
+
+  test('cancel() aborts an in-flight processor AbortSignal immediately', async () => {
+    const clock = new FakeClock(1_000);
+    const storage = new MemoryStorageAdapter();
+    const transport = new FaultInjectionTransport({ clock });
+
+    let processorStarted!: () => void;
+    const processorStartedPromise = new Promise<void>((resolve) => {
+      processorStarted = resolve;
+    });
+
+    let signalAborted = false;
+    const hangingProcessor = {
+      name: 'hanging-processor',
+      process: vi.fn(
+        ({ signal }: { signal: AbortSignal }) =>
+          new Promise<{ workingUri: string }>((_resolve, reject) => {
+            processorStarted();
+            if (signal.aborted) {
+              signalAborted = true;
+              const err = new Error('Aborted');
+              err.name = 'AbortError';
+              reject(err);
+              return;
+            }
+            signal.addEventListener('abort', () => {
+              signalAborted = true;
+              const err = new Error('Aborted');
+              err.name = 'AbortError';
+              reject(err);
+            });
+          }),
+      ),
+    };
+
+    const pipeline = createCorePipeline({
+      storage,
+      transport,
+      processors: [hangingProcessor],
+      clock,
+    });
+    await pipeline.initialize();
+
+    const cancelledEvents: string[] = [];
+    pipeline.on('cancelled', (e) => cancelledEvents.push(e.job.id));
+
+    await pipeline.enqueue({
+      id: 'job-proc-cancel',
+      source: {
+        uri: 'file:///photos/raw.jpg',
+        fileName: 'raw.jpg',
+        mimeType: 'image/jpeg',
+      },
+      destination: { url: 'https://upload.example.com/media' },
+    });
+
+    await processorStartedPromise;
+    expect((await pipeline.getJob('job-proc-cancel'))?.status).toBe('preparing');
+
+    // cancel() must abort the processor's AbortSignal immediately instead of deadlocking on runExclusive
+    await pipeline.cancel('job-proc-cancel');
+
+    expect(signalAborted).toBe(true);
+    expect((await pipeline.getJob('job-proc-cancel'))?.status).toBe('cancelled');
+    expect(cancelledEvents).toEqual(['job-proc-cancel']);
+    expect(transport.getRecordedUploads()).toHaveLength(0);
+
+    await pipeline.dispose();
+  });
 });

@@ -429,6 +429,11 @@ export function createCorePipeline(options: CorePipelineOptions): MediaPipeline 
           }
         } catch (err: unknown) {
           activeProcessors.delete(job.id);
+          if (controller.signal.aborted) {
+            await cleanupWorkingFile(currentUri, job.source.uri);
+            scheduler.releaseSlot(jobId);
+            return;
+          }
           const latest = await storage.getJob(pipelineId, job.id);
           if (!latest || isTerminalStatus(latest.status)) {
             scheduler.releaseSlot(jobId);
@@ -451,7 +456,7 @@ export function createCorePipeline(options: CorePipelineOptions): MediaPipeline 
 
         // Re-check if cancelled while processors ran
         const afterProc = await storage.getJob(pipelineId, job.id);
-        if (!afterProc || isTerminalStatus(afterProc.status)) {
+        if (controller.signal.aborted || !afterProc || isTerminalStatus(afterProc.status)) {
           await cleanupWorkingFile(currentUri, job.source.uri);
           scheduler.releaseSlot(jobId);
           return;
@@ -1034,8 +1039,12 @@ export function createCorePipeline(options: CorePipelineOptions): MediaPipeline 
     },
 
     async cancel(jobId: string): Promise<void> {
-      // Immediately suppress any synchronous progress events before awaiting the chain
+      // Immediately suppress progress events, cancel pending schedule, and abort any in-flight
+      // processor BEFORE awaiting runExclusive (which executeJob holds while awaiting processors).
       activeUploadingJobs.delete(jobId);
+      scheduler.cancelScheduled(jobId);
+      activeProcessors.get(jobId)?.abort();
+      activeProcessors.delete(jobId);
 
       await runExclusive(jobId, async () => {
         const job = await storage.getJob(pipelineId, jobId);

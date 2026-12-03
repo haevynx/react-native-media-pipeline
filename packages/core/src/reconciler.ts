@@ -8,7 +8,7 @@ import type {
 import { isRetryableError, MediaPipelineError, normalizeError, parseRetryAfterMs } from './errors';
 import type { PipelineEventBus } from './event-bus';
 import { computeRetryDelayMs } from './retry-policy';
-import { assertTransition, isTerminalStatus } from './state-machine';
+import { assertTransition } from './state-machine';
 import type {
   JobStatus,
   MediaJob,
@@ -292,10 +292,6 @@ export async function reconcilePipeline(deps: ReconcilerDeps): Promise<Reconcili
   const nonTerminalJobs = await storage.listJobs(pipelineId, {
     statuses: NON_TERMINAL_STATUSES,
   });
-  const nonTerminalById = new Map<string, MediaJob>();
-  for (const job of nonTerminalJobs) {
-    nonTerminalById.set(job.id, job);
-  }
 
   // Defense-in-depth: strictly filter active snapshots to THIS pipelineId
   const rawActiveTransfers = await transport.getActiveTransfers(pipelineId);
@@ -305,6 +301,7 @@ export async function reconcilePipeline(deps: ReconcilerDeps): Promise<Reconcili
 
   const runningByJobId = new Map<string, ActiveTransferSnapshot>();
   const terminalByJobId = new Map<string, ActiveTransferSnapshot>();
+  const reattachedTaskIds = new Set<string>();
 
   for (const snapshot of activeTransfers) {
     if (snapshot.nativeStatus === 'running') {
@@ -319,25 +316,10 @@ export async function reconcilePipeline(deps: ReconcilerDeps): Promise<Reconcili
     if (job.status === 'uploading') {
       const liveRunning = runningByJobId.get(job.id);
       const terminalSnapshot = terminalByJobId.get(job.id);
-      const storedTransfer = await storage.getLatestTransferForJob(pipelineId, job.id);
 
-      const completedTransfer: TransferOutcomeData | undefined =
-        terminalSnapshot?.nativeStatus === 'completed'
-          ? terminalSnapshot
-          : storedTransfer?.nativeStatus === 'completed'
-            ? storedTransfer
-            : undefined;
-
-      const failedTransfer: TransferOutcomeData | undefined =
-        terminalSnapshot?.nativeStatus === 'failed'
-          ? terminalSnapshot
-          : storedTransfer?.nativeStatus === 'failed'
-            ? storedTransfer
-            : undefined;
-
-      if (completedTransfer) {
-        // Case A: uploading job whose native transfer already completed
-        const outcome = await finalizeCompletedJob(deps, job, completedTransfer);
+      // Priority 1: Live terminal snapshot from transport (most recent OS outcome)
+      if (terminalSnapshot?.nativeStatus === 'completed') {
+        const outcome = await finalizeCompletedJob(deps, job, terminalSnapshot);
         if (outcome === 'completed') {
           report.reconciledCompleted += 1;
         } else {
@@ -346,22 +328,45 @@ export async function reconcilePipeline(deps: ReconcilerDeps): Promise<Reconcili
         continue;
       }
 
-      if (failedTransfer) {
-        // Case B: uploading job whose native transfer already failed
-        const error = buildErrorFromTransfer(failedTransfer, clock.now());
+      if (terminalSnapshot?.nativeStatus === 'failed') {
+        const error = buildErrorFromTransfer(terminalSnapshot, clock.now());
         await applyFailureOrRetry(deps, job, error, Math.max(1, job.attemptCount));
         report.reconciledFailed += 1;
         continue;
       }
 
+      // Priority 2: Live running OS transfer takes precedence over any stale storedTransfer
       if (liveRunning) {
         // Case C: uploading job whose native task is still actively running
+        reattachedTaskIds.add(liveRunning.nativeTaskId);
         onReattach?.(job, liveRunning.nativeTaskId);
         report.reattachedRunning += 1;
         continue;
       }
 
-      // Case D: uploading job with no live native task and no terminal transfer row
+      // Priority 3: Persisted terminal transfer row written natively while JS was dead
+      const storedTransfer = await storage.getLatestTransferForJob(pipelineId, job.id);
+
+      if (storedTransfer?.nativeStatus === 'completed') {
+        // Case A: uploading job whose native transfer already completed
+        const outcome = await finalizeCompletedJob(deps, job, storedTransfer);
+        if (outcome === 'completed') {
+          report.reconciledCompleted += 1;
+        } else {
+          report.reconciledFailed += 1;
+        }
+        continue;
+      }
+
+      if (storedTransfer?.nativeStatus === 'failed') {
+        // Case B: uploading job whose native transfer already failed
+        const error = buildErrorFromTransfer(storedTransfer, clock.now());
+        await applyFailureOrRetry(deps, job, error, Math.max(1, job.attemptCount));
+        report.reconciledFailed += 1;
+        continue;
+      }
+
+      // Priority 4 (Case D): uploading job with no live native task and no terminal transfer row
       const staleError = new MediaPipelineError({
         code: 'NATIVE_TASK_NOT_FOUND',
         message: 'Native transfer task was not found during startup reconciliation',
@@ -406,22 +411,16 @@ export async function reconcilePipeline(deps: ReconcilerDeps): Promise<Reconcili
     }
   }
 
-  // Case E: cancel orphaned live native tasks belonging strictly to THIS pipelineId
+  // Case E: cancel any running native task for THIS pipelineId that was not reattached
   for (const snapshot of activeTransfers) {
     if (snapshot.pipelineId !== pipelineId || snapshot.nativeStatus !== 'running') {
       continue;
     }
-
-    const matchedNonTerminal = nonTerminalById.get(snapshot.jobId);
-    if (matchedNonTerminal && matchedNonTerminal.status === 'uploading') {
+    if (reattachedTaskIds.has(snapshot.nativeTaskId)) {
       continue;
     }
-
-    const storedJob = matchedNonTerminal ?? (await storage.getJob(pipelineId, snapshot.jobId));
-    if (!storedJob || isTerminalStatus(storedJob.status) || storedJob.status !== 'uploading') {
-      await transport.cancel(pipelineId, snapshot.nativeTaskId);
-      report.cancelledOrphans += 1;
-    }
+    await transport.cancel(pipelineId, snapshot.nativeTaskId);
+    report.cancelledOrphans += 1;
   }
 
   // Optional retention pruning (typically run during initialize())
