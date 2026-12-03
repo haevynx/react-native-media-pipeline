@@ -61,7 +61,7 @@
   );
 
   /* Layout */
-  --container-max: 1180px;
+  --container-max: 1240px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 18px;
@@ -189,11 +189,11 @@ button {
   max-width: var(--container-max);
   margin-inline: auto;
   height: var(--nav-height);
-  padding-inline: 18px;
+  padding-inline: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   background: var(--bg-glass);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -205,43 +205,82 @@ button {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
   font-weight: 700;
-  font-size: 0.98rem;
+  font-size: 0.88rem;
   letter-spacing: -0.02em;
   color: var(--text-primary);
   white-space: nowrap;
 }
 
+.brand > span:not(.brand-badge) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .brand-icon {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 8px;
   flex-shrink: 0;
 }
 
 .brand-badge {
+  display: none;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 600;
   padding: 2px 7px;
   border-radius: var(--radius-pill);
   background: var(--accent-soft);
   color: var(--accent-primary);
   border: 1px solid var(--accent-border);
+  flex-shrink: 0;
+}
+
+.mobile-drawer {
+  display: none;
+  max-width: var(--container-max);
+  margin: 8px auto 0;
+  padding: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mobile-drawer.open {
+  display: flex;
+}
+
+.mobile-drawer > a {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.mobile-drawer > a:hover {
+  background: var(--accent-soft);
+  color: var(--text-primary);
 }
 
 .nav-links {
   display: none;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
+  flex-shrink: 0;
 }
 
 .nav-links a {
-  padding: 7px 12px;
+  padding: 6px 9px;
   border-radius: var(--radius-sm);
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   font-weight: 500;
+  white-space: nowrap;
   color: var(--text-secondary);
   transition:
     color 160ms ease,
@@ -256,7 +295,8 @@ button {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .icon-btn {
@@ -264,15 +304,16 @@ button {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 38px;
-  min-width: 38px;
-  padding-inline: 10px;
+  height: 36px;
+  min-width: 36px;
+  padding-inline: 9px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 500;
+  white-space: nowrap;
   transition:
     border-color 160ms ease,
     color 160ms ease,
@@ -286,17 +327,17 @@ button {
 }
 
 .icon-btn svg {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   flex-shrink: 0;
 }
 
 .lang-toggle {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  padding-inline: 10px;
+  padding-inline: 9px;
 }
 
 /* Theme toggle icon visibility follows effective color-scheme without JS flash */
@@ -331,46 +372,26 @@ button {
   display: inline-flex;
 }
 
-.mobile-drawer {
-  display: none;
-  max-width: var(--container-max);
-  margin: 8px auto 0;
-  padding: 12px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-  flex-direction: column;
-  gap: 4px;
-}
-
-.mobile-drawer.open {
-  display: flex;
-}
-
-.mobile-drawer > a {
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
-.mobile-drawer > a:hover {
-  background: var(--accent-soft);
-  color: var(--text-primary);
-}
-
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   .nav-links {
     display: flex;
-  }
-  .nav-github-label {
-    display: inline;
   }
   .mobile-menu-btn,
   .mobile-drawer,
   .mobile-drawer.open {
     display: none;
+  }
+}
+
+@media (min-width: 1180px) {
+  .nav-github-label {
+    display: inline;
+  }
+}
+
+@media (min-width: 1260px) {
+  .brand-badge {
+    display: inline-flex;
   }
 }
 
