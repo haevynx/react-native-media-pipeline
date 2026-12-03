@@ -1,0 +1,25 @@
+name: Bug Report
+description: Report a reproducible bug in react-native-media-pipeline
+labels: ["bug", "needs-reproduction"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear summary of the bug and expected behavior.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: "react-native-media-pipeline 0.x, RN 0.76+, Expo SDK 52+, iOS 18 / Android 14"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction steps
+      description: Do NOT paste Authorization tokens, cookies, or active presigned URLs.
+    validations:
+      required: true

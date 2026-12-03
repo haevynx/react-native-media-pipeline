@@ -1,0 +1,17 @@
+name: Feature Request
+description: Propose a new capability, adapter, or platform improvement
+labels: ["feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: What real-world React Native media workflow does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API or design
+    validations:
+      required: true

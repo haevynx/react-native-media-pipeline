@@ -1,6 +1,6 @@
 # react-native-media-pipeline
 
-> **Status:** Early development (`v0.3.0-beta` in progress). Not yet published to npm; APIs and native modules are being built out incrementally.
+> **Status:** Beta development (`v0.4.0-beta` in progress). Not yet published to npm; APIs and native modules are being verified incrementally.
 
 One pipeline. Any media. Any backend. Reliable execution.
 
@@ -11,6 +11,8 @@ One pipeline. Any media. Any backend. Reliable execution.
 - **`@media-pipeline/core`** _(pure TypeScript, zero React Native dependencies)_ — Deterministic job state machine, bounded upload & preparation concurrency (`concurrency`, `prepareConcurrency`), retry policy with jitter and `Retry-After` support, redacted diagnostics, and startup reconciler.
 - **`react-native-media-pipeline`** _(React Native New Architecture TurboModule + Expo Config Plugin)_ — Batteries-included runtime bridging `@media-pipeline/core` to OS-native SQLite persistence (`sqlite3` on iOS, `SQLiteOpenHelper` on Android), foreground & OS background transfers (`URLSessionConfiguration.background` on iOS, `WorkManager` + Foreground Service on Android).
 - **`@media-pipeline/processor-image`** _(optional OS-native image processor)_ — Magic-byte validation, memory-efficient downsampling & compression, and privacy-first EXIF stripping (`strip` / `keep_orientation` / `keep_all`) using iOS `ImageIO` and Android `BitmapFactory` + `ExifInterface`.
+- **`@media-pipeline/transport-s3`** _(optional S3-compatible adapter)_ — Presigned PUT/POST request resolver, `ETag` response verification, and S3 multipart upload coordinator without embedding cloud secrets on mobile devices.
+- **`@media-pipeline/devtools`** _(optional local diagnostics)_ — Opt-in bounded event collector and redacted JSON snapshot exporter.
 - **`@media-pipeline/testing`** — In-memory storage fakes, deterministic clock, local HTTP test server, and fault-injection transport for unit and integration testing.
 
 ## Design Goals & Constraints
