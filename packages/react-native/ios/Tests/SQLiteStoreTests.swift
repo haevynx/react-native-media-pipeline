@@ -168,20 +168,24 @@ final class SQLiteStoreTests: XCTestCase {
             jobJson: try makeJobJSON(id: "job-shared", pipelineId: "beta", status: "uploading")
         )
 
-        // Transfers & attempts scoped by pipeline
+        // Transfers & attempts scoped by pipeline (including colliding IDs across pipelines)
         let transferAlpha = """
-        {"id":"tr-a","pipelineId":"alpha","jobId":"job-shared","platform":"ios","nativeTaskId":"task-a","nativeStatus":"running","bytesSent":10,"totalBytes":100,"createdAt":100,"updatedAt":100}
+        {"id":"tr-shared","pipelineId":"alpha","jobId":"job-shared","platform":"ios","nativeTaskId":"task-a","nativeStatus":"running","bytesSent":10,"totalBytes":100,"createdAt":100,"updatedAt":100}
         """
         let transferBeta = """
-        {"id":"tr-b","pipelineId":"beta","jobId":"job-shared","platform":"ios","nativeTaskId":"task-b","nativeStatus":"completed","bytesSent":100,"totalBytes":100,"httpStatus":200,"createdAt":200,"updatedAt":200}
+        {"id":"tr-shared","pipelineId":"beta","jobId":"job-shared","platform":"ios","nativeTaskId":"task-b","nativeStatus":"completed","bytesSent":100,"totalBytes":100,"httpStatus":200,"createdAt":200,"updatedAt":200}
         """
         try store.upsertTransfer(pipelineId: "alpha", transferJson: transferAlpha)
         try store.upsertTransfer(pipelineId: "beta", transferJson: transferBeta)
 
         let attemptAlpha = """
-        {"id":"att-a","pipelineId":"alpha","jobId":"job-shared","attemptNumber":1,"startedAt":100,"finishedAt":150,"outcome":"failed","errorCode":"NETWORK_TIMEOUT"}
+        {"id":"att-shared","pipelineId":"alpha","jobId":"job-shared","attemptNumber":1,"startedAt":100,"finishedAt":150,"outcome":"failed","errorCode":"NETWORK_TIMEOUT"}
+        """
+        let attemptBeta = """
+        {"id":"att-shared","pipelineId":"beta","jobId":"job-shared","attemptNumber":1,"startedAt":200,"finishedAt":250,"outcome":"completed","httpStatus":201}
         """
         try store.recordAttempt(pipelineId: "alpha", attemptJson: attemptAlpha)
+        try store.recordAttempt(pipelineId: "beta", attemptJson: attemptBeta)
 
         // getJob isolation
         XCTAssertNil(try store.getJob(pipelineId: "beta", id: "job-alpha-only"))
@@ -194,18 +198,26 @@ final class SQLiteStoreTests: XCTestCase {
         XCTAssertEqual(alphaJobs.count, 2)
         XCTAssertEqual(betaJobs.count, 1)
 
-        // transfers isolation
+        // transfers isolation (colliding transfer ID must NOT overwrite across pipelines)
         let alphaLatestTransfer = try XCTUnwrap(try store.getLatestTransferForJob(pipelineId: "alpha", jobId: "job-shared"))
-        XCTAssertEqual(try parseJSONObject(alphaLatestTransfer)["id"] as? String, "tr-a")
+        let alphaTransferObj = try parseJSONObject(alphaLatestTransfer)
+        XCTAssertEqual(alphaTransferObj["id"] as? String, "tr-shared")
+        XCTAssertEqual(alphaTransferObj["nativeTaskId"] as? String, "task-a")
+        XCTAssertEqual(alphaTransferObj["nativeStatus"] as? String, "running")
+
         let betaTransfers = try parseJSONArray(try store.listTransfersForPipeline(pipelineId: "beta"))
         XCTAssertEqual(betaTransfers.count, 1)
-        XCTAssertEqual(betaTransfers.first?["id"] as? String, "tr-b")
+        XCTAssertEqual(betaTransfers.first?["id"] as? String, "tr-shared")
+        XCTAssertEqual(betaTransfers.first?["nativeTaskId"] as? String, "task-b")
+        XCTAssertEqual(betaTransfers.first?["nativeStatus"] as? String, "completed")
 
-        // attempts isolation
+        // attempts isolation (colliding attempt ID must NOT overwrite across pipelines)
         let alphaAttempts = try parseJSONArray(try store.listAttemptsForJob(pipelineId: "alpha", jobId: "job-shared"))
         let betaAttempts = try parseJSONArray(try store.listAttemptsForJob(pipelineId: "beta", jobId: "job-shared"))
         XCTAssertEqual(alphaAttempts.count, 1)
-        XCTAssertEqual(betaAttempts.count, 0)
+        XCTAssertEqual(alphaAttempts.first?["outcome"] as? String, "failed")
+        XCTAssertEqual(betaAttempts.count, 1)
+        XCTAssertEqual(betaAttempts.first?["outcome"] as? String, "completed")
 
         // deleteJobs isolation: deleting job-shared from alpha must NOT touch beta's job-shared
         try store.deleteJobs(pipelineId: "alpha", ids: ["job-shared"])

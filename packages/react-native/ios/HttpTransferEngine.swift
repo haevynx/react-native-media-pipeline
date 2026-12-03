@@ -156,11 +156,30 @@ public final class TransferProgressTracker {
     private let nowMs: () -> Int64
     private let onProgress: ((NativeTransferProgressEvent) -> Void)?
 
+    private let lock = NSLock()
     private var lastJsEmitMs: Int64?
     private var lastPersistMs: Int64?
     private var lastPersistedBytes: Int64 = 0
-    public private(set) var latestBytesSent: Int64 = 0
-    public private(set) var latestTotalBytes: Int64
+    private var _latestBytesSent: Int64 = 0
+    private var _latestTotalBytes: Int64
+
+    public var latestBytesSent: Int64 {
+        lock.lock()
+        defer { lock.unlock() }
+        return _latestBytesSent
+    }
+
+    public var latestTotalBytes: Int64 {
+        lock.lock()
+        defer { lock.unlock() }
+        return _latestTotalBytes
+    }
+
+    public func snapshot() -> (bytesSent: Int64, totalBytes: Int64) {
+        lock.lock()
+        defer { lock.unlock() }
+        return (_latestBytesSent, _latestTotalBytes)
+    }
 
     init(
         pipelineId: String,
@@ -174,7 +193,7 @@ public final class TransferProgressTracker {
         self.pipelineId = pipelineId
         self.jobId = jobId
         self.nativeTaskId = nativeTaskId
-        self.latestTotalBytes = totalBytes
+        self._latestTotalBytes = totalBytes
         self.store = store
         self.nowMs = nowMs
         self.onProgress = onProgress
@@ -182,9 +201,11 @@ public final class TransferProgressTracker {
 
     public func recordProgress(bytesSent: Int64, totalBytes: Int64) {
         let now = nowMs()
-        let effectiveTotal = totalBytes > 0 ? totalBytes : latestTotalBytes
-        latestBytesSent = bytesSent
-        latestTotalBytes = effectiveTotal
+
+        lock.lock()
+        let effectiveTotal = totalBytes > 0 ? totalBytes : _latestTotalBytes
+        _latestBytesSent = bytesSent
+        _latestTotalBytes = effectiveTotal
 
         let shouldEmitJs: Bool
         if let lastJs = lastJsEmitMs {
@@ -192,18 +213,8 @@ public final class TransferProgressTracker {
         } else {
             shouldEmitJs = true
         }
-
         if shouldEmitJs {
             lastJsEmitMs = now
-            onProgress?(
-                NativeTransferProgressEvent(
-                    pipelineId: pipelineId,
-                    jobId: jobId,
-                    nativeTaskId: nativeTaskId,
-                    bytesSent: bytesSent,
-                    totalBytes: effectiveTotal
-                )
-            )
         }
 
         let shouldPersist: Bool
@@ -220,10 +231,25 @@ public final class TransferProgressTracker {
         } else {
             shouldPersist = true
         }
-
         if shouldPersist {
             lastPersistMs = now
             lastPersistedBytes = bytesSent
+        }
+        lock.unlock()
+
+        if shouldEmitJs {
+            onProgress?(
+                NativeTransferProgressEvent(
+                    pipelineId: pipelineId,
+                    jobId: jobId,
+                    nativeTaskId: nativeTaskId,
+                    bytesSent: bytesSent,
+                    totalBytes: effectiveTotal
+                )
+            )
+        }
+
+        if shouldPersist {
             try? store.updateTransferProgress(
                 pipelineId: pipelineId,
                 nativeTaskId: nativeTaskId,
@@ -455,13 +481,14 @@ public final class HttpTransferEngine: NSObject, @unchecked Sendable {
 
         if shouldHandleNow {
             cleanupTempFile(context.tempUploadFileURL)
+            let progress = context.tracker.snapshot()
             try? store.upsertNativeTransferState(
                 pipelineId: context.pipelineId,
                 jobId: context.jobId,
                 nativeTaskId: context.nativeTaskId,
                 nativeStatus: "cancelled",
-                bytesSent: context.tracker.latestBytesSent,
-                totalBytes: context.tracker.latestTotalBytes,
+                bytesSent: progress.bytesSent,
+                totalBytes: progress.totalBytes,
                 httpStatus: nil,
                 responseHeadersSafeJson: nil,
                 responseBodySafe: nil,
@@ -488,13 +515,14 @@ public final class HttpTransferEngine: NSObject, @unchecked Sendable {
         lock.unlock()
 
         return matching.map { ctx in
-            NativeActiveTransfer(
+            let progress = ctx.tracker.snapshot()
+            return NativeActiveTransfer(
                 pipelineId: ctx.pipelineId,
                 jobId: ctx.jobId,
                 nativeTaskId: ctx.nativeTaskId,
                 nativeStatus: "running",
-                bytesSent: ctx.tracker.latestBytesSent,
-                totalBytes: ctx.tracker.latestTotalBytes
+                bytesSent: progress.bytesSent,
+                totalBytes: progress.totalBytes
             )
         }
     }
@@ -525,43 +553,46 @@ public final class HttpTransferEngine: NSObject, @unchecked Sendable {
             throw MediaPipelineNativeError.storageError("Failed to create multipart temp file")
         }
 
-        let output = try FileHandle(forWritingTo: tempURL)
-        defer { try? output.close() }
+        do {
+            let output = try FileHandle(forWritingTo: tempURL)
+            defer { try? output.close() }
 
-        let crlf = "\r\n"
+            let crlf = "\r\n"
 
-        // Write form fields before the file part (required by S3 POST policies)
-        for (key, value) in fields {
-            let safeKey = escapeMultipartParam(key)
-            let partHeader = "--\(boundary)\(crlf)"
-                + "Content-Disposition: form-data; name=\"\(safeKey)\"\(crlf)\(crlf)"
-                + "\(value)\(crlf)"
-            output.write(Data(partHeader.utf8))
+            // Write form fields before the file part (required by S3 POST policies)
+            for (key, value) in fields {
+                let safeKey = escapeMultipartParam(key)
+                let partHeader = "--\(boundary)\(crlf)"
+                    + "Content-Disposition: form-data; name=\"\(safeKey)\"\(crlf)\(crlf)"
+                    + "\(value)\(crlf)"
+                try output.write(contentsOf: Data(partHeader.utf8))
+            }
+
+            // Write file part header
+            let safeFieldName = escapeMultipartParam(fieldName)
+            let safeFileName = escapeMultipartParam(fileName)
+            let fileHeader = "--\(boundary)\(crlf)"
+                + "Content-Disposition: form-data; name=\"\(safeFieldName)\"; filename=\"\(safeFileName)\"\(crlf)"
+                + "Content-Type: \(mimeType)\(crlf)\(crlf)"
+            try output.write(contentsOf: Data(fileHeader.utf8))
+
+            // Stream source file in 64 KB chunks without loading whole file into RAM
+            let input = try FileHandle(forReadingFrom: sourceFileURL)
+            defer { try? input.close() }
+
+            while let chunk = try input.read(upToCount: Self.streamChunkSize), !chunk.isEmpty {
+                try output.write(contentsOf: chunk)
+            }
+
+            // Closing boundary
+            let closing = "\(crlf)--\(boundary)--\(crlf)"
+            try output.write(contentsOf: Data(closing.utf8))
+
+            return tempURL
+        } catch {
+            try? fileManager.removeItem(at: tempURL)
+            throw error
         }
-
-        // Write file part header
-        let safeFieldName = escapeMultipartParam(fieldName)
-        let safeFileName = escapeMultipartParam(fileName)
-        let fileHeader = "--\(boundary)\(crlf)"
-            + "Content-Disposition: form-data; name=\"\(safeFieldName)\"; filename=\"\(safeFileName)\"\(crlf)"
-            + "Content-Type: \(mimeType)\(crlf)\(crlf)"
-        output.write(Data(fileHeader.utf8))
-
-        // Stream source file in 64 KB chunks without loading whole file into RAM
-        let input = try FileHandle(forReadingFrom: sourceFileURL)
-        defer { try? input.close() }
-
-        while true {
-            let chunk = input.readData(ofLength: Self.streamChunkSize)
-            if chunk.isEmpty { break }
-            output.write(chunk)
-        }
-
-        // Closing boundary
-        let closing = "\(crlf)--\(boundary)--\(crlf)"
-        output.write(Data(closing.utf8))
-
-        return tempURL
     }
 
     private func escapeMultipartParam(_ raw: String) -> String {
@@ -631,8 +662,9 @@ extension HttpTransferEngine: URLSessionTaskDelegate, URLSessionDataDelegate {
     ) {
         lock.lock()
         let context = contextsByTaskIdentifier[task.taskIdentifier]
+        let isTerminal = context?.terminalHandled ?? true
         lock.unlock()
-        guard let context, !context.terminalHandled else { return }
+        guard let context, !isTerminal else { return }
 
         context.tracker.recordProgress(
             bytesSent: totalBytesSent,
@@ -673,8 +705,9 @@ extension HttpTransferEngine: URLSessionTaskDelegate, URLSessionDataDelegate {
         cleanupTempFile(context.tempUploadFileURL)
 
         let now = nowMs()
-        let finalBytesSent = max(context.tracker.latestBytesSent, task.countOfBytesSent)
-        let finalTotalBytes = max(context.tracker.latestTotalBytes, task.countOfBytesExpectedToSend)
+        let progress = context.tracker.snapshot()
+        let finalBytesSent = max(progress.bytesSent, task.countOfBytesSent)
+        let finalTotalBytes = max(progress.totalBytes, task.countOfBytesExpectedToSend)
 
         if let error {
             let errorCode = cancelledExplicitly ? "CANCELLED" : Self.mapURLErrorToCode(error)

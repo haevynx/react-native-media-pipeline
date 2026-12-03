@@ -225,7 +225,7 @@ public final class SQLiteStore {
                 try execute(
                     """
                     CREATE TABLE IF NOT EXISTS media_transfers (
-                        id TEXT PRIMARY KEY,
+                        id TEXT NOT NULL,
                         pipeline_id TEXT NOT NULL DEFAULT 'default',
                         job_id TEXT NOT NULL,
                         platform TEXT NOT NULL,
@@ -240,6 +240,7 @@ public final class SQLiteStore {
                         error_message_safe TEXT,
                         created_at INTEGER NOT NULL,
                         updated_at INTEGER NOT NULL,
+                        PRIMARY KEY (pipeline_id, id),
                         FOREIGN KEY (pipeline_id, job_id)
                             REFERENCES media_jobs(pipeline_id, id)
                             ON DELETE CASCADE
@@ -257,7 +258,7 @@ public final class SQLiteStore {
                 try execute(
                     """
                     CREATE TABLE IF NOT EXISTS media_attempts (
-                        id TEXT PRIMARY KEY,
+                        id TEXT NOT NULL,
                         pipeline_id TEXT NOT NULL DEFAULT 'default',
                         job_id TEXT NOT NULL,
                         attempt_number INTEGER NOT NULL,
@@ -266,6 +267,7 @@ public final class SQLiteStore {
                         outcome TEXT,
                         error_code TEXT,
                         http_status INTEGER,
+                        PRIMARY KEY (pipeline_id, id),
                         FOREIGN KEY (pipeline_id, job_id)
                             REFERENCES media_jobs(pipeline_id, id)
                             ON DELETE CASCADE
@@ -605,7 +607,7 @@ public final class SQLiteStore {
                 error_code, error_message_safe,
                 created_at, updated_at
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(id) DO UPDATE SET
+            ON CONFLICT(pipeline_id, id) DO UPDATE SET
                 native_task_id = excluded.native_task_id,
                 native_status = excluded.native_status,
                 bytes_sent = excluded.bytes_sent,
@@ -830,7 +832,7 @@ public final class SQLiteStore {
                 id, pipeline_id, job_id, attempt_number,
                 started_at, finished_at, outcome, error_code, http_status
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(id) DO UPDATE SET
+            ON CONFLICT(pipeline_id, id) DO UPDATE SET
                 finished_at = excluded.finished_at,
                 outcome = excluded.outcome,
                 error_code = excluded.error_code,
