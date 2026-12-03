@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const stored = localStorage.getItem('color-scheme');
+        if (stored === 'light' || stored === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+        }
+      } catch {}
+    </script>
+    <title>react-native-media-pipeline — Reliable New Architecture Media Uploads</title>
+    <meta
+      name="description"
+      content="TypeScript-first, New Architecture (TurboModule) React Native toolkit for preparing, queueing, persisting, uploading, and recovering media jobs across unstable mobile networks, background execution, and app restarts."
+    />
+    <meta property="og:title" content="react-native-media-pipeline" />
+    <meta
+      property="og:description"
+      content="One pipeline. Any media. Any backend. Reliable execution for React Native New Architecture."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://haevynx.github.io/react-native-media-pipeline/" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg-ambient" aria-hidden="true"></div>
+
+    <!-- Floating Navigation Bar -->
+    <header class="nav-wrapper">
+      <nav class="navbar" aria-label="Primary navigation">
+        <a class="brand" href="#top">
+          <img class="brand-icon" src="./favicon.svg" alt="" width="30" height="30" />
+          <span>react-native-media-pipeline</span>
+          <span class="brand-badge">v0.4.0-beta.2</span>
+        </a>
+
+        <div class="nav-links">
+          <a href="#architecture">Architecture</a>
+          <a href="#capabilities">Capabilities</a>
+          <a href="#compare">Compare</a>
+          <a href="#docs">Docs</a>
+          <a href="#packages">Packages</a>
+        </div>
+
+        <div class="nav-actions">
+          <a
+            class="icon-btn"
+            href="https://www.npmjs.com/package/react-native-media-pipeline"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View on npm"
+            title="npm package"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+              <path d="m3.3 7 8.7 5 8.7-5" />
+              <path d="M12 22V12" />
+            </svg>
+            <span class="nav-github-label">npm</span>
+          </a>
+
+          <a
+            class="icon-btn"
+            href="https://github.com/haevynx/react-native-media-pipeline"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View repository on GitHub"
+            title="GitHub repository"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+            </svg>
+            <span class="nav-github-label">GitHub</span>
+          </a>
+
+          <button
+            type="button"
+            class="icon-btn theme-toggle"
+            id="theme-toggle"
+            aria-label="Toggle color theme"
+            title="Toggle light or dark theme"
+          >
+            <span class="icon-sun" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            </span>
+            <span class="icon-moon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      <div class="mobile-drawer" id="mobile-drawer">
+        <a href="#architecture">Architecture</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#compare">Compare</a>
+        <a href="#docs">Docs</a>
+        <a href="#packages">Packages</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <a
+              class="hero-pill"
+              href="https://www.npmjs.com/package/react-native-media-pipeline"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="hero-pill-dot" aria-hidden="true"></span>
+              <span>v0.4.0-beta.2 live on npm · Built with Provenance</span>
+            </a>
+
+            <h1 class="hero-title">
+              One pipeline. Any media.<br />
+              <span class="hero-title-accent">Reliable execution.</span>
+            </h1>
+
+            <p class="hero-subtitle">
+              A TypeScript-first, New Architecture (TurboModule) React Native toolkit for preparing,
+              queueing, persisting, uploading, and recovering media jobs across unstable mobile
+              networks, OS background execution, and app restarts.
+            </p>
+
+            <!-- Interactive Package Manager Install Bar -->
+            <div class="install-box">
+              <div class="install-tabs">
+                <div class="install-tab-group" role="tablist" aria-label="Package manager">
+                  <button type="button" class="install-tab active" data-pm="npm" role="tab" aria-selected="true">
+                    npm
+                  </button>
+                  <button type="button" class="install-tab" data-pm="pnpm" role="tab" aria-selected="false">
+                    pnpm
+                  </button>
+                  <button type="button" class="install-tab" data-pm="yarn" role="tab" aria-selected="false">
+                    yarn
+                  </button>
+                </div>
+                <span class="install-badge">0 SQLite peer deps</span>
+              </div>
+              <div class="install-cmd-row">
+                <code class="install-cmd" id="install-cmd">
+                  <span class="install-prompt">$</span>npm install react-native-media-pipeline
+                </code>
+                <button
+                  type="button"
+                  class="copy-btn"
+                  id="copy-install-btn"
+                  data-copy="npm install react-native-media-pipeline"
+                  aria-label="Copy install command"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                  </svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="hero-ctas">
+              <a class="btn btn-primary" href="#docs">
+                <span>Read the Docs</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7" />
+                </svg>
+              </a>
+              <a class="btn btn-secondary" href="#architecture">
+                <span>Explore State Machine</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Interactive Pipeline Recovery Simulator -->
+          <div class="sim-card" aria-label="Interactive upload recovery simulator">
+            <div class="sim-header">
+              <div class="sim-dots" aria-hidden="true">
+                <span class="sim-dot"></span>
+                <span class="sim-dot"></span>
+                <span class="sim-dot"></span>
+              </div>
+              <span class="sim-title">pipelineId: "uploads" · SQLite WAL</span>
+            </div>
+            <div class="sim-body">
+              <div class="sim-job">
+                <div class="sim-job-top">
+                  <div>
+                    <div class="sim-filename">inspection-4k.jpg</div>
+                    <div class="sim-meta" id="sim-meta">3.8 MB → 612 KB (ImageIO · EXIF GPS stripped)</div>
+                  </div>
+                  <span class="state-pill uploading" id="sim-state-pill">uploading</span>
+                </div>
+                <div class="sim-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68" id="sim-progress-bar">
+                  <div class="sim-progress-fill" id="sim-progress-fill"></div>
+                </div>
+                <div class="sim-meta" id="sim-substatus">iOS URLSession background task #bg-841 · 68%</div>
+              </div>
+
+              <div class="sim-log" id="sim-log" aria-live="polite">
+                <div class="sim-log-line">
+                  <span class="sim-log-tag">[prepare]</span>
+                  <span>Downsampled 4032×3024 → 1600×1200, stripped GPS EXIF</span>
+                </div>
+                <div class="sim-log-line">
+                  <span class="sim-log-tag">[auth]</span>
+                  <span>resolveRequest() fetched fresh presigned PUT URL (not persisted)</span>
+                </div>
+                <div class="sim-log-line">
+                  <span class="sim-log-tag ok">[native]</span>
+                  <span>Handed staged file to OS background daemon</span>
+                </div>
+              </div>
+
+              <div class="sim-controls">
+                <button type="button" class="sim-btn" data-sim="network">Network Drop</button>
+                <button type="button" class="sim-btn" data-sim="kill">OS Kill &amp; Boot</button>
+                <button type="button" class="sim-btn" data-sim="complete">Complete Flow</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Verified Metrics Bar -->
+      <section class="metrics-strip" aria-label="Verified project metrics">
+        <div class="container metrics-grid">
+          <div class="metric-card">
+            <div class="metric-value">111 Tests</div>
+            <div class="metric-label">66 TS · 17 Swift XCTest · 28 Kotlin (API 24 &amp; 34)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">RN &ge; 0.76</div>
+            <div class="metric-label">New Architecture TurboModule &amp; Expo SDK &ge; 52</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">0 SQLite Deps</div>
+            <div class="metric-label">Built-in OS SQLite WAL — zero peer-dep conflicts</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">0 Secrets Stored</div>
+            <div class="metric-label">Dynamic resolveRequest() + automatic redaction</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Architecture: State Machine & Startup Reconciliation -->
+      <section class="section" id="architecture">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-eyebrow">Deterministic Core</div>
+            <h2 class="section-title">10-State Machine &amp; Startup Reconciliation</h2>
+            <p class="section-desc">
+              <code>@rn-media-pipeline/core</code> owns the canonical state machine in pure
+              TypeScript while native Swift and Kotlin write terminal transfer outcomes directly
+              into OS SQLite — even when JavaScript is suspended or terminated.
+            </p>
+          </div>
+
+          <!-- 10-State Machine Explorer -->
+          <div class="arch-panel">
+            <div class="arch-panel-head">
+              <h3 class="arch-panel-title">Interactive 10-State Job Lifecycle</h3>
+              <span class="arch-hint">Click any state to inspect invariants</span>
+            </div>
+
+            <div class="state-flow" role="group" aria-label="Pipeline job states">
+              <button type="button" class="state-node" data-state="queued">queued</button>
+              <span class="state-arrow" aria-hidden="true">&rarr;</span>
+              <button type="button" class="state-node" data-state="preparing">preparing</button>
+              <span class="state-arrow" aria-hidden="true">&rarr;</span>
+              <button type="button" class="state-node" data-state="ready">ready</button>
+              <span class="state-arrow" aria-hidden="true">&rarr;</span>
+              <button type="button" class="state-node active" data-state="uploading">uploading</button>
+              <span class="state-arrow" aria-hidden="true">&rarr;</span>
+              <button type="button" class="state-node" data-state="verifying">verifying</button>
+              <span class="state-arrow" aria-hidden="true">&rarr;</span>
+              <button type="button" class="state-node terminal" data-state="completed">completed</button>
+            </div>
+
+            <div class="state-flow" role="group" aria-label="Branch and terminal states">
+              <button type="button" class="state-node branch" data-state="retry_wait">retry_wait</button>
+              <button type="button" class="state-node branch" data-state="paused">paused</button>
+              <button type="button" class="state-node branch" data-state="failed">failed</button>
+              <button type="button" class="state-node branch" data-state="cancelled">cancelled</button>
+            </div>
+
+            <div class="state-detail" id="state-detail" aria-live="polite">
+              <div>
+                <h4 class="state-detail-title" id="state-detail-name">uploading</h4>
+                <p class="state-detail-desc" id="state-detail-desc">
+                  The staged file is handed to the native OS transfer engine (iOS URLSession or
+                  Android HttpURLConnection / WorkManager). Fresh auth headers or presigned URLs are
+                  resolved immediately before dispatch and never written to SQLite.
+                </p>
+              </div>
+              <div class="state-detail-meta">
+                <div class="meta-row">
+                  <span class="meta-key">Allowed Transitions</span>
+                  <span class="meta-val" id="state-detail-next">verifying, completed, retry_wait, paused, failed, cancelled</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-key">SQLite Persistence</span>
+                  <span class="meta-val" id="state-detail-sqlite">media_jobs + media_transfers (WAL)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Startup Reconciliation Cases A-E -->
+          <div class="arch-panel">
+            <div class="arch-panel-head">
+              <h3 class="arch-panel-title">Startup Reconciliation (Cases A–E)</h3>
+              <span class="arch-hint">Runs automatically on await pipeline.initialize()</span>
+            </div>
+
+            <div class="case-tabs" role="tablist" aria-label="Startup reconciliation cases">
+              <button type="button" class="case-tab active" data-case="A" role="tab" aria-selected="true">
+                Case A · Completed Offline
+              </button>
+              <button type="button" class="case-tab" data-case="B" role="tab" aria-selected="false">
+                Case B · Failed Offline
+              </button>
+              <button type="button" class="case-tab" data-case="C" role="tab" aria-selected="false">
+                Case C · Still Running
+              </button>
+              <button type="button" class="case-tab" data-case="D" role="tab" aria-selected="false">
+                Case D · Force-Quit / Stale
+              </button>
+              <button type="button" class="case-tab" data-case="E" role="tab" aria-selected="false">
+                Case E · Orphan OS Task
+              </button>
+            </div>
+
+            <div class="case-grid" id="case-grid" aria-live="polite">
+              <div class="case-step">
+                <div class="case-step-label">1. Persisted vs OS State</div>
+                <p class="case-step-text" id="case-persisted">
+                  Job row is still <code>uploading</code>, but native delegate wrote
+                  <code>completed</code> to <code>media_transfers</code> while JS was dead.
+                </p>
+              </div>
+              <div class="case-step">
+                <div class="case-step-label">2. Reconciler Action</div>
+                <p class="case-step-text" id="case-action">
+                  Runs <code>verifyResponse()</code> (if configured) using persisted safe headers
+                  and response metadata, then cleans up the staged <code>workingUri</code>.
+                </p>
+              </div>
+              <div class="case-step">
+                <div class="case-step-label">3. Deterministic Outcome</div>
+                <p class="case-step-text" id="case-outcome">
+                  Job transitions cleanly to <code>completed</code> and emits a completion event —
+                  zero duplicate uploads.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Capabilities Bento Grid -->
+      <section class="section" id="capabilities">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-eyebrow">Built for Production</div>
+            <h2 class="section-title">Everything a mobile upload pipeline actually needs</h2>
+            <p class="section-desc">
+              Modular by design. Install only the core TurboModule, or compose OS-native image
+              processing, S3 multipart transport, and local redacted diagnostics.
+            </p>
+          </div>
+
+          <div class="bento-grid">
+            <article class="bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <ellipse cx="12" cy="5" rx="9" ry="3" />
+                  <path d="M3 5v14a9 3 0 0 0 18 0V5" />
+                  <path d="M3 12a9 3 0 0 0 18 0" />
+                </svg>
+              </div>
+              <h3>Built-in OS SQLite (WAL)</h3>
+              <p>
+                Direct C <code>sqlite3</code> on iOS and <code>SQLiteOpenHelper</code> on Android
+                (API 24–35). Zero conflicts with <code>expo-sqlite</code>, <code>op-sqlite</code>,
+                or MMKV.
+              </p>
+              <div class="bento-tag">react-native-media-pipeline</div>
+            </article>
+
+            <article class="bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" x2="12" y1="3" y2="15" />
+                </svg>
+              </div>
+              <h3>OS Background Transfers</h3>
+              <p>
+                Uses <code>URLSessionConfiguration.background</code> on iOS and
+                <code>WorkManager</code> + Foreground Service (<code>DATA_SYNC</code>) on Android —
+                with transparent OS force-quit documentation.
+              </p>
+              <div class="bento-tag">iOS 15.1+ · Android API 24–35</div>
+            </article>
+
+            <article class="bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                </svg>
+              </div>
+              <h3>OS-Native Image Processor</h3>
+              <p>
+                Magic-byte validation, memory-safe downsampling, JPEG/PNG/WebP/HEIC compression,
+                and privacy-first EXIF GPS stripping via native <code>ImageIO</code> and
+                <code>BitmapFactory</code>.
+              </p>
+              <div class="bento-tag">@rn-media-pipeline/processor-image</div>
+            </article>
+
+            <article class="bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+                </svg>
+              </div>
+              <h3>S3 Presigned &amp; Multipart</h3>
+              <p>
+                Drop-in resolvers for AWS S3, Cloudflare R2, and MinIO presigned PUT/POST uploads,
+                plus automatic multipart coordination for files &ge; 5 MiB.
+              </p>
+              <div class="bento-tag">@rn-media-pipeline/transport-s3</div>
+            </article>
+
+            <article class="bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </div>
+              <h3>Zero Secret Persistence</h3>
+              <p>
+                Tokens and presigned URLs are resolved fresh via <code>resolveRequest(job)</code>.
+                Android background handoffs use an ephemeral <code>0600</code> file deleted
+                immediately on worker start.
+              </p>
+              <div class="bento-tag">Auth · Cookies · Query Redaction</div>
+            </article>
+
+            <article class="bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+              </div>
+              <h3>Expo Config Plugin &amp; DevTools</h3>
+              <p>
+                One-line CNG setup wires iOS <code>AppDelegate</code> background events and Android
+                permissions. Opt-in <code>@rn-media-pipeline/devtools</code> exports redacted debug
+                snapshots.
+              </p>
+              <div class="bento-tag">Expo SDK &ge; 52 · Bare RN</div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Comparison Table -->
+      <section class="section" id="compare">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-eyebrow">Why Switch</div>
+            <h2 class="section-title">Compared to DIY upload queues</h2>
+            <p class="section-desc">
+              Stop stitching together <code>fetch</code>, <code>AsyncStorage</code>, and abandoned
+              native forks that break on React Native New Architecture.
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-feature">Capability</th>
+                  <th scope="col" class="col-ours">react-native-media-pipeline</th>
+                  <th scope="col" class="col-diy">DIY (fetch + AsyncStorage + forks)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="col-feature">React Native New Architecture</td>
+                  <td class="col-ours">
+                    <span class="cell-status">
+                      <svg class="status-yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                      <span>Native Swift &amp; Kotlin TurboModule with Codegen spec</span>
+                    </span>
+                  </td>
+                  <td class="col-diy">
+                    <span class="cell-status">
+                      <svg class="status-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                      <span>Legacy bridge modules or unmaintained forks</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="col-feature">Expo Dev Builds (CNG)</td>
+                  <td class="col-ours">
+                    <span class="cell-status">
+                      <svg class="status-yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                      <span>First-class Config Plugin with idempotent native wiring</span>
+                    </span>
+                  </td>
+                  <td class="col-diy">
+                    <span class="cell-status">
+                      <svg class="status-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                      <span>Manual AppDelegate &amp; AndroidManifest patching</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="col-feature">Durable Persistence</td>
+                  <td class="col-ours">
+                    <span class="cell-status">
+                      <svg class="status-yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                      <span>Built-in OS SQLite WAL (0 extra SQLite peer deps)</span>
+                    </span>
+                  </td>
+                  <td class="col-diy">
+                    <span class="cell-status">
+                      <svg class="status-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                      <span>AsyncStorage size limits or SQLite peer-dep conflicts</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="col-feature">Crash &amp; Restart Recovery</td>
+                  <td class="col-ours">
+                    <span class="cell-status">
+                      <svg class="status-yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                      <span>Deterministic Cases A–E startup reconciler</span>
+                    </span>
+                  </td>
+                  <td class="col-diy">
+                    <span class="cell-status">
+                      <svg class="status-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                      <span>Stuck uploads, ghost progress bars, duplicate uploads</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="col-feature">OS Background Transfers</td>
+                  <td class="col-ours">
+                    <span class="cell-status">
+                      <svg class="status-yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                      <span>iOS URLSession background + Android WorkManager / FGS</span>
+                    </span>
+                  </td>
+                  <td class="col-diy">
+                    <span class="cell-status">
+                      <svg class="status-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                      <span>Uploads freeze or fail as soon as JS suspends</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="col-feature">Secret &amp; Token Safety</td>
+                  <td class="col-ours">
+                    <span class="cell-status">
+                      <svg class="status-yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                      <span>Dynamic resolveRequest() — zero secrets in SQLite</span>
+                    </span>
+                  </td>
+                  <td class="col-diy">
+                    <span class="cell-status">
+                      <svg class="status-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                      <span>Expired Bearer tokens leaked in persisted JSON queues</span>
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Full Interactive Docs & Recipes -->
+      <section class="section" id="docs">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-eyebrow">Documentation</div>
+            <h2 class="section-title">Copy-paste production recipes</h2>
+            <p class="section-desc">
+              Use the tabs below (or Left/Right arrow keys) to walk through setup, Expo Config
+              Plugin wiring, image preprocessing, S3 transport, background behavior, and diagnostics.
+            </p>
+          </div>
+
+          <div class="docs-shell">
+            <div class="docs-tablist" role="tablist" aria-label="Documentation sections">
+              <button type="button" class="docs-tab" role="tab" id="tab-quickstart" aria-selected="true" aria-controls="panel-quickstart">
+                Quick Start
+              </button>
+              <button type="button" class="docs-tab" role="tab" id="tab-expo" aria-selected="false" aria-controls="panel-expo" tabindex="-1">
+                Expo &amp; Bare Setup
+              </button>
+              <button type="button" class="docs-tab" role="tab" id="tab-image-s3" aria-selected="false" aria-controls="panel-image-s3" tabindex="-1">
+                Image + S3 Transport
+              </button>
+              <button type="button" class="docs-tab" role="tab" id="tab-background" aria-selected="false" aria-controls="panel-background" tabindex="-1">
+                Background &amp; OS Limits
+              </button>
+              <button type="button" class="docs-tab" role="tab" id="tab-devtools" aria-selected="false" aria-controls="panel-devtools" tabindex="-1">
+                DevTools &amp; Security
+              </button>
+            </div>
+
+            <!-- Panel 1: Quick Start -->
+            <div class="docs-panel" role="tabpanel" id="panel-quickstart" aria-labelledby="tab-quickstart">
+              <p class="docs-panel-intro">
+                Initialize the pipeline once at app startup. <code>pipeline.initialize()</code>
+                automatically runs Startup Reconciliation (Cases A–E) against OS SQLite and live
+                native transfers before resuming queued work.
+              </p>
+
+              <div class="code-block">
+                <div class="code-block-head">
+                  <span class="code-filename">src/uploadPipeline.ts</span>
+                  <button type="button" class="copy-btn code-copy-btn" aria-label="Copy code">
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="code-pre" data-lang="ts"><code>import { createMediaPipeline } from 'react-native-media-pipeline';
+
+export const pipeline = createMediaPipeline({
+  pipelineId: 'uploads',
+  concurrency: 3,
+  prepareConcurrency: 2,
+  background: {
+    enabled: true,
+    androidNotification: {
+      channelId: 'media_uploads',
+      title: 'Uploading media',
+      text: 'Your upload continues in the background',
+    },
+  },
+  // Resolved fresh right before each attempt — secrets are NEVER persisted to SQLite
+  resolveRequest: async (job) =&gt; {
+    const token = await authStore.getFreshAccessToken();
+    return {
+      url: job.destination.url ?? 'https://api.example.com/uploads',
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    };
+  },
+});
+
+await pipeline.initialize();
+
+const job = await pipeline.enqueue({
+  source: {
+    uri: photo.uri, // file:// or Android content://
+    fileName: 'inspection-photo.jpg',
+    mimeType: 'image/jpeg',
+  },
+  destination: {
+    url: 'https://api.example.com/uploads',
+    method: 'POST',
+    uploadType: 'multipart',
+    fieldName: 'file',
+  },
+});
+
+const unsubscribe = pipeline.on('progress', (event) =&gt; {
+  console.log(`${event.jobId}: ${Math.round(event.progress * 100)}%`);
+});</code></pre>
+              </div>
+            </div>
+
+            <!-- Panel 2: Expo & Bare Setup -->
+            <div class="docs-panel" role="tabpanel" id="panel-expo" aria-labelledby="tab-expo" hidden>
+              <p class="docs-panel-intro">
+                For Expo Development Builds (CNG), add the built-in Config Plugin. It idempotently
+                wires iOS <code>AppDelegate</code> background URLSession handling and Android
+                foreground service permissions.
+              </p>
+
+              <div class="code-block">
+                <div class="code-block-head">
+                  <span class="code-filename">app.json</span>
+                  <button type="button" class="copy-btn code-copy-btn" aria-label="Copy code">
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="code-pre" data-lang="json"><code>{
+  "expo": {
+    "plugins": [
+      [
+        "react-native-media-pipeline",
+        {
+          "enableBackgroundModes": true
+        }
+      ]
+    ]
+  }
+}</code></pre>
+              </div>
+
+              <div class="code-block">
+                <div class="code-block-head">
+                  <span class="code-filename">Bare iOS · AppDelegate.swift</span>
+                  <button type="button" class="copy-btn code-copy-btn" aria-label="Copy code">
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="code-pre" data-lang="ts"><code>// Forward background URLSession wakeups to the native handler:
+func application(
+  _ application: UIApplication,
+  handleEventsForBackgroundURLSession identifier: String,
+  completionHandler: @escaping () -&gt; Void
+) {
+  MediaPipelineBackgroundHandler.shared.handleEventsForBackgroundURLSession(
+    identifier: identifier,
+    completionHandler: completionHandler
+  )
+}</code></pre>
+              </div>
+            </div>
+
+            <!-- Panel 3: Image + S3 Transport -->
+            <div class="docs-panel" role="tabpanel" id="panel-image-s3" aria-labelledby="tab-image-s3" hidden>
+              <p class="docs-panel-intro">
+                Compose <code>@rn-media-pipeline/processor-image</code> (OS-native
+                <code>ImageIO</code> / <code>BitmapFactory</code>) with
+                <code>@rn-media-pipeline/transport-s3</code> to downsample photos, strip GPS EXIF
+                metadata, and upload directly to S3, Cloudflare R2, or MinIO.
+              </p>
+
+              <div class="code-block">
+                <div class="code-block-head">
+                  <span class="code-filename">src/s3ImagePipeline.ts</span>
+                  <button type="button" class="copy-btn code-copy-btn" aria-label="Copy code">
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="code-pre" data-lang="ts"><code>import { createMediaPipeline } from 'react-native-media-pipeline';
+import { createImageProcessor } from '@rn-media-pipeline/processor-image';
+import { createS3PresignedPutResolver, verifyS3Response } from '@rn-media-pipeline/transport-s3';
+
+const pipeline = createMediaPipeline({
+  pipelineId: 's3-photos',
+  processors: [
+    createImageProcessor({
+      maxWidth: 1600,
+      maxHeight: 1600,
+      quality: 0.82,
+      format: 'jpeg',
+      exifPolicy: 'keep_orientation', // strips GPS & camera metadata
+    }),
+  ],
+  resolveRequest: createS3PresignedPutResolver({
+    getPresignedPut: async (job) =&gt; {
+      const res = await api.post('/uploads/presign', {
+        fileName: job.source.fileName,
+        contentType: job.source.mimeType,
+      });
+      return { url: res.url, headers: res.headers };
+    },
+  }),
+  verifyResponse: verifyS3Response,
+});</code></pre>
+              </div>
+            </div>
+
+            <!-- Panel 4: Background & OS Limits -->
+            <div class="docs-panel" role="tabpanel" id="panel-background" aria-labelledby="tab-background" hidden>
+              <p class="docs-panel-intro">
+                <code>react-native-media-pipeline</code> uses true OS background daemons on both
+                platforms while staying transparent about real iOS and Android OS constraints.
+              </p>
+
+              <div class="table-wrap">
+                <table class="compare-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" class="col-feature">Scenario</th>
+                      <th scope="col">iOS (URLSession background)</th>
+                      <th scope="col">Android (WorkManager + FGS)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="col-feature">App backgrounded / locked</td>
+                      <td>Continues via <code>nsurlsessiond</code> daemon</td>
+                      <td>Continues via WorkManager / Foreground Service</td>
+                    </tr>
+                    <tr>
+                      <td class="col-feature">OS terminates JS process</td>
+                      <td>Native delegate writes outcome to SQLite; reconciled on next boot</td>
+                      <td>Worker writes outcome to SQLite; reconciled on next boot</td>
+                    </tr>
+                    <tr>
+                      <td class="col-feature">User Force-Quit / Force Stop</td>
+                      <td><strong>Not guaranteed.</strong> iOS cancels sessions; Case D retries on next launch</td>
+                      <td><strong>Not guaranteed.</strong> Android halts WorkManager until user reopens app</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="callout">
+                <strong>Honest Platform Guarantee:</strong> No React Native library can bypass iOS
+                user swipe-kill or Android Force Stop. Instead of claiming impossible guarantees,
+                <code>react-native-media-pipeline</code> persists every job in WAL SQLite and
+                recovers stale transfers cleanly via Reconciliation Case D on the next app launch.
+              </div>
+            </div>
+
+            <!-- Panel 5: DevTools & Security -->
+            <div class="docs-panel" role="tabpanel" id="panel-devtools" aria-labelledby="tab-devtools" hidden>
+              <p class="docs-panel-intro">
+                Attach <code>@rn-media-pipeline/devtools</code> during development or support
+                triage to capture a bounded ring buffer of pipeline events and export a redacted
+                JSON snapshot safe for bug reports.
+              </p>
+
+              <div class="code-block">
+                <div class="code-block-head">
+                  <span class="code-filename">src/diagnostics.ts</span>
+                  <button type="button" class="copy-btn code-copy-btn" aria-label="Copy code">
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="code-pre" data-lang="ts"><code>import { attachDevTools } from '@rn-media-pipeline/devtools';
+
+const devtools = attachDevTools(pipeline, {
+  maxEvents: 200,
+});
+
+// Export a redacted snapshot (Authorization, Cookie, X-Api-Key,
+// and presigned URL query strings like ?X-Amz-Signature=... are stripped)
+const snapshot = await devtools.exportSnapshot();
+console.log(JSON.stringify(snapshot, null, 2));</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Published Packages Ecosystem -->
+      <section class="section" id="packages">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-eyebrow">Modular Monorepo</div>
+            <h2 class="section-title">5 focused packages, live on npm</h2>
+            <p class="section-desc">
+              Every package is published with npm Provenance from GitHub Actions, strict TypeScript
+              declarations, and clean architectural boundaries.
+            </p>
+          </div>
+
+          <div class="packages-grid">
+            <a
+              class="pkg-card"
+              href="https://www.npmjs.com/package/react-native-media-pipeline"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="pkg-name">react-native-media-pipeline</span>
+              <p class="pkg-desc">
+                Main React Native TurboModule (Swift &amp; Kotlin), OS SQLite WAL store, background
+                transfers, and Expo Config Plugin.
+              </p>
+              <div class="pkg-foot">
+                <span>v0.4.0-beta.2</span>
+                <span>npm &rarr;</span>
+              </div>
+            </a>
+
+            <a
+              class="pkg-card"
+              href="https://www.npmjs.com/package/@rn-media-pipeline/core"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="pkg-name">@rn-media-pipeline/core</span>
+              <p class="pkg-desc">
+                Pure TypeScript 10-state machine, bounded scheduler, full-jitter retry policy,
+                redaction helpers, and Cases A–E reconciler.
+              </p>
+              <div class="pkg-foot">
+                <span>v0.4.0-beta.2</span>
+                <span>npm &rarr;</span>
+              </div>
+            </a>
+
+            <a
+              class="pkg-card"
+              href="https://www.npmjs.com/package/@rn-media-pipeline/processor-image"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="pkg-name">@rn-media-pipeline/processor-image</span>
+              <p class="pkg-desc">
+                OS-native iOS ImageIO &amp; Android BitmapFactory image validation, downsampling,
+                compression, and EXIF GPS stripping.
+              </p>
+              <div class="pkg-foot">
+                <span>v0.4.0-beta.2</span>
+                <span>npm &rarr;</span>
+              </div>
+            </a>
+
+            <a
+              class="pkg-card"
+              href="https://www.npmjs.com/package/@rn-media-pipeline/transport-s3"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="pkg-name">@rn-media-pipeline/transport-s3</span>
+              <p class="pkg-desc">
+                Presigned PUT/POST resolvers, S3 response verification, and &ge; 5 MiB multipart
+                upload coordinator for S3, R2, and MinIO.
+              </p>
+              <div class="pkg-foot">
+                <span>v0.4.0-beta.2</span>
+                <span>npm &rarr;</span>
+              </div>
+            </a>
+
+            <a
+              class="pkg-card"
+              href="https://www.npmjs.com/package/@rn-media-pipeline/devtools"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="pkg-name">@rn-media-pipeline/devtools</span>
+              <p class="pkg-desc">
+                Opt-in bounded ring buffer and redacted diagnostics snapshot exporter for debugging
+                production upload issues safely.
+              </p>
+              <div class="pkg-foot">
+                <span>v0.4.0-beta.2</span>
+                <span>npm &rarr;</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div>
+          <a class="brand" href="#top">
+            <img class="brand-icon" src="./favicon.svg" alt="" width="26" height="26" />
+            <span>react-native-media-pipeline</span>
+          </a>
+          <p class="footer-note">MIT License · Open-source React Native New Architecture toolkit.</p>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/haevynx/react-native-media-pipeline" target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
+          <a href="https://www.npmjs.com/package/react-native-media-pipeline" target="_blank" rel="noopener noreferrer">
+            npm
+          </a>
+          <a href="https://github.com/haevynx/react-native-media-pipeline/blob/main/ROADMAP.md" target="_blank" rel="noopener noreferrer">
+            Roadmap
+          </a>
+          <a href="https://github.com/haevynx/react-native-media-pipeline/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">
+            Contributing
+          </a>
+          <a href="https://github.com/haevynx/react-native-media-pipeline/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">
+            Security
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

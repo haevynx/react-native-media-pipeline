@@ -2,9 +2,12 @@
 
 [![CI](https://github.com/haevynx/react-native-media-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/haevynx/react-native-media-pipeline/actions/workflows/ci.yml)
 [![npm beta](https://img.shields.io/npm/v/react-native-media-pipeline)](https://www.npmjs.com/package/react-native-media-pipeline)
+[![Docs](https://img.shields.io/badge/Docs-Live%20Site-3B82F6)](https://haevynx.github.io/react-native-media-pipeline/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/haevynx/react-native-media-pipeline/blob/main/LICENSE)
 
 **One pipeline. Any media. Any backend. Reliable execution.**
+
+> **Interactive Docs & Architecture Explorer:** [haevynx.github.io/react-native-media-pipeline](https://haevynx.github.io/react-native-media-pipeline/)
 
 A TypeScript-first, New Architecture (TurboModule) React Native toolkit for preparing, queueing, persisting, uploading, and recovering media jobs across unstable mobile networks, background execution, and app restarts.
 
