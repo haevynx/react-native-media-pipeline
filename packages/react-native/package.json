@@ -26,7 +26,7 @@
     "type": "modules",
     "jsSrcsDir": "src/specs",
     "android": {
-      "javaPackageName": "com.mediapipeline.rn"
+      "javaPackageName": "com.mediapipeline"
     }
   },
   "scripts": {

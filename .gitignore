@@ -37,6 +37,7 @@ ios/.build/
 ios/*.xcworkspace/xcuserdata/
 xcuserdata/
 DerivedData/
+.gradle/
 android/.gradle/
 android/build/
 android/app/build/
