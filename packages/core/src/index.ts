@@ -32,6 +32,20 @@ export {
   type PipelineEventListener,
   PipelineEventBus,
 } from './event-bus';
+export {
+  type CorePipelineOptions,
+  createCorePipeline,
+  DEFAULT_RETENTION_POLICY,
+  type DisposeOptions,
+  type MediaPipeline,
+  type ResolveRequestFn,
+} from './pipeline';
+export {
+  type ReconcilerDeps,
+  reconcilePipeline,
+  type VerifyResponseContext,
+  type VerifyResponseFn,
+} from './reconciler';
 export { redactErrorMessage, redactHeaders, redactUrl } from './redaction';
 export {
   computeRetryDelayMs,
