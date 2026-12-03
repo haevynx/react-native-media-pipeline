@@ -57,6 +57,19 @@ importers:
         specifier: ^8.5.0
         version: 8.5.1(postcss@8.5.34)(typescript@7.0.2)
 
+  packages/processor-image:
+    dependencies:
+      '@media-pipeline/core':
+        specifier: workspace:*
+        version: link:../core
+      react-native:
+        specifier: '>=0.76.0'
+        version: 0.88.1(@babel/core@7.29.16)(react@19.3.1)
+    devDependencies:
+      tsup:
+        specifier: ^8.5.1
+        version: 8.5.1(postcss@8.5.34)(typescript@7.0.2)
+
   packages/react-native:
     dependencies:
       '@media-pipeline/core':
@@ -3701,7 +3714,7 @@ snapshots:
   '@babel/template@7.29.7':
     dependencies:
       '@babel/code-frame': 7.29.7
-      '@babel/parser': 7.29.17
+      '@babel/parser': 7.29.15
       '@babel/types': 7.29.15
 
   '@babel/traverse@7.29.16':
@@ -3709,7 +3722,7 @@ snapshots:
       '@babel/code-frame': 7.29.7
       '@babel/generator': 7.29.16
       '@babel/helper-globals': 7.29.7
-      '@babel/parser': 7.29.17
+      '@babel/parser': 7.29.15
       '@babel/template': 7.29.7
       '@babel/types': 7.29.15
       debug: 4.4.3
@@ -5611,7 +5624,7 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.16
       '@babel/generator': 7.29.16
-      '@babel/parser': 7.29.17
+      '@babel/parser': 7.29.15
       '@babel/types': 7.29.15
       '@jridgewell/sourcemap-codec': 1.6.0
       flow-enums-runtime: 0.0.6
@@ -5677,7 +5690,7 @@ snapshots:
       '@babel/code-frame': 7.29.7
       '@babel/core': 7.29.16
       '@babel/generator': 7.29.16
-      '@babel/parser': 7.29.17
+      '@babel/parser': 7.29.15
       '@babel/template': 7.29.7
       '@babel/traverse': 7.29.16
       '@babel/types': 7.29.15
