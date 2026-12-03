@@ -2,9 +2,10 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2022", "DOM"],
-    "rootDir": "./src",
-    "outDir": "./dist",
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "@media-pipeline/testing": ["../testing/src/index.ts"]
+    }
   },
   "include": ["src"]
 }

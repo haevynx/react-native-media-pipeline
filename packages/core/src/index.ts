@@ -27,7 +27,24 @@ export {
   normalizeError,
   parseRetryAfterMs,
 } from './errors';
+export {
+  type PipelineEventBusOptions,
+  type PipelineEventListener,
+  PipelineEventBus,
+} from './event-bus';
 export { redactErrorMessage, redactHeaders, redactUrl } from './redaction';
+export {
+  computeRetryDelayMs,
+  DEFAULT_RETRY_POLICY,
+  isRetryExhausted,
+} from './retry-policy';
+export {
+  compareJobsForScheduling,
+  DEFAULT_MAX_CONCURRENCY,
+  JobScheduler,
+  type JobSchedulerOptions,
+  type SchedulableJob,
+} from './scheduler';
 export {
   assertTransition,
   canTransition,

@@ -27,6 +27,16 @@ importers:
         specifier: ^8.5.0
         version: 8.5.1(postcss@8.5.34)(typescript@7.0.2)
 
+  packages/testing:
+    dependencies:
+      '@media-pipeline/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(postcss@8.5.34)(typescript@7.0.2)
+
 packages:
 
   '@biomejs/biome@2.6.9':
