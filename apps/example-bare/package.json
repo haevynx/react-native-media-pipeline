@@ -1,5 +1,5 @@
 {
-  "name": "@media-pipeline/example-bare",
+  "name": "@rn-media-pipeline/example-bare",
   "version": "0.1.0-alpha.0",
   "private": true,
   "description": "Minimal React Native >= 0.76 New Architecture harness for react-native-media-pipeline",
@@ -9,7 +9,7 @@
     "lint": "biome lint src"
   },
   "dependencies": {
-    "@media-pipeline/processor-image": "workspace:*",
+    "@rn-media-pipeline/processor-image": "workspace:*",
     "react-native-media-pipeline": "workspace:*"
   },
   "peerDependencies": {

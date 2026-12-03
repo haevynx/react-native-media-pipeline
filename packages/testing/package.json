@@ -1,5 +1,5 @@
 {
-  "name": "@media-pipeline/testing",
+  "name": "@rn-media-pipeline/testing",
   "version": "0.1.0-alpha.0",
   "description": "Deterministic test doubles (FakeClock, MemoryStorageAdapter, FaultInjectionTransport) for react-native-media-pipeline",
   "license": "MIT",
@@ -24,7 +24,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@media-pipeline/core": "workspace:*"
+    "@rn-media-pipeline/core": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

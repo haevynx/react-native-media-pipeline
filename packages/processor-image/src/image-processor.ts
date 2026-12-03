@@ -4,7 +4,7 @@ import {
   type ProcessorAdapter,
   type ProcessorContext,
   type ProcessorResult,
-} from '@media-pipeline/core';
+} from '@rn-media-pipeline/core';
 import type {
   NativeProcessImageRequest,
   Spec as NativeImageProcessorSpec,

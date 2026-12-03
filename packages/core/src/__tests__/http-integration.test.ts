@@ -3,7 +3,7 @@ import {
   type HttpTestServer,
   MemoryStorageAdapter,
   NodeHttpTransport,
-} from '@media-pipeline/testing';
+} from '@rn-media-pipeline/testing';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { MediaPipelineError } from '../errors';
 import { createCorePipeline } from '../pipeline';

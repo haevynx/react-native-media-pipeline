@@ -1,5 +1,5 @@
 {
-  "name": "@media-pipeline/example-expo",
+  "name": "@rn-media-pipeline/example-expo",
   "version": "0.1.0-alpha.0",
   "private": true,
   "description": "Minimal Expo SDK >= 52 Dev Build harness referencing react-native-media-pipeline config plugin",

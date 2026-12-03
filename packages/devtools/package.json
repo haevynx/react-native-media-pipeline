@@ -1,5 +1,5 @@
 {
-  "name": "@media-pipeline/devtools",
+  "name": "@rn-media-pipeline/devtools",
   "version": "0.4.0-beta.0",
   "description": "Opt-in, local-only, redacted diagnostics collector for react-native-media-pipeline",
   "license": "MIT",
@@ -27,10 +27,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@media-pipeline/core": "workspace:*"
+    "@rn-media-pipeline/core": "workspace:*"
   },
   "devDependencies": {
-    "@media-pipeline/testing": "workspace:*",
+    "@rn-media-pipeline/testing": "workspace:*",
     "tsup": "^8.5.1"
   }
 }

@@ -56,19 +56,19 @@ jobs:
       - name: Dry-run publish (safe preview)
         if: ${{ inputs.dry_run }}
         run: |
-          pnpm --filter @media-pipeline/core publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
+          pnpm --filter @rn-media-pipeline/core publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
           pnpm --filter react-native-media-pipeline publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
-          pnpm --filter @media-pipeline/processor-image publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
-          pnpm --filter @media-pipeline/transport-s3 publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
-          pnpm --filter @media-pipeline/devtools publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
+          pnpm --filter @rn-media-pipeline/processor-image publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
+          pnpm --filter @rn-media-pipeline/transport-s3 publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
+          pnpm --filter @rn-media-pipeline/devtools publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
 
       - name: Publish packages with npm provenance
         if: ${{ !inputs.dry_run }}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          pnpm --filter @media-pipeline/core publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks
+          pnpm --filter @rn-media-pipeline/core publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks
           pnpm --filter react-native-media-pipeline publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks
-          pnpm --filter @media-pipeline/processor-image publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks
-          pnpm --filter @media-pipeline/transport-s3 publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks
-          pnpm --filter @media-pipeline/devtools publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks
+          pnpm --filter @rn-media-pipeline/processor-image publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks
+          pnpm --filter @rn-media-pipeline/transport-s3 publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks
+          pnpm --filter @rn-media-pipeline/devtools publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks

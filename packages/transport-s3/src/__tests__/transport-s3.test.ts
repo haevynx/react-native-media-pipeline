@@ -1,4 +1,4 @@
-import { MediaPipelineError, type MediaJob } from '@media-pipeline/core';
+import { MediaPipelineError, type MediaJob } from '@rn-media-pipeline/core';
 import { describe, expect, it, vi } from 'vitest';
 import {
   createS3MultipartCoordinator,
@@ -26,7 +26,7 @@ function makeJob(id = 'job-s3-1'): MediaJob {
   };
 }
 
-describe('@media-pipeline/transport-s3', () => {
+describe('@rn-media-pipeline/transport-s3', () => {
   it('createS3PresignedResolver resolves presigned PUT and POST requests without embedding secrets', async () => {
     const putResolver = createS3PresignedResolver({
       getPresignedUpload: async (job) => ({

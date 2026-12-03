@@ -8,8 +8,8 @@
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "ignore": [
-    "@media-pipeline/example-bare",
-    "@media-pipeline/example-expo",
-    "@media-pipeline/testing"
+    "@rn-media-pipeline/example-bare",
+    "@rn-media-pipeline/example-expo",
+    "@rn-media-pipeline/testing"
   ]
 }

@@ -8,7 +8,7 @@ import {
   redactErrorMessage,
   redactUrl,
   systemClock,
-} from '@media-pipeline/core';
+} from '@rn-media-pipeline/core';
 
 export const DEFAULT_MAX_DIAGNOSTIC_EVENTS = 200;
 

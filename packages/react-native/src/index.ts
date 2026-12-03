@@ -6,7 +6,7 @@ import {
   type MediaPipeline,
   type StorageAdapter,
   type TransportAdapter,
-} from '@media-pipeline/core';
+} from '@rn-media-pipeline/core';
 import NativeMediaPipeline, {
   type Spec as NativeMediaPipelineSpec,
 } from './specs/NativeMediaPipeline';
@@ -19,7 +19,7 @@ import {
   type NativeHttpTransportOptions,
 } from './transport/native-http-transport';
 
-export * from '@media-pipeline/core';
+export * from '@rn-media-pipeline/core';
 export type {
   NativeActiveTransfer,
   NativePlatformCapabilities,

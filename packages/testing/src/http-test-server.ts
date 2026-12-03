@@ -10,7 +10,7 @@ import type {
   TransportStartResult,
   TransportStateChangeEvent,
   TransportUploadContext,
-} from '@media-pipeline/core';
+} from '@rn-media-pipeline/core';
 
 export interface RouteResponseConfig {
   status: number;

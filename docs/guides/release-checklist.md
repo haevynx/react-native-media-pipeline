@@ -4,7 +4,7 @@ Publishing to npm is always human-approved. Complete these steps before running 
 
 ## 1. One-Time npm Setup
 
-- [ ] Create the `@media-pipeline` organization on npmjs.com (or verify scope availability).
+- [ ] Create the `@rn-media-pipeline` organization on npmjs.com (or verify scope availability).
 - [ ] Verify `react-native-media-pipeline` package name availability on npmjs.com.
 - [ ] Configure npm Trusted Publishing (OIDC provenance) or add a granular `NPM_TOKEN` secret to GitHub repository settings (`Settings -> Secrets and variables -> Actions`).
 

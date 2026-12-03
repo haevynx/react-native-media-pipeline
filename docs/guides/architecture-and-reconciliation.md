@@ -9,7 +9,7 @@ Most React Native upload solutions fall into two extremes:
 
 `react-native-media-pipeline` uses a **Hybrid Architecture**:
 
-- **`@media-pipeline/core`** (pure TypeScript, zero RN imports) owns the canonical 10-state job machine, bounded upload & preparation concurrency, retry backoff with `Retry-After`, redaction, and startup reconciler.
+- **`@rn-media-pipeline/core`** (pure TypeScript, zero RN imports) owns the canonical 10-state job machine, bounded upload & preparation concurrency, retry backoff with `Retry-After`, redaction, and startup reconciler.
 - **`react-native-media-pipeline`** (Swift & Kotlin TurboModule) owns **OS-native SQLite** (`sqlite3` / `SQLiteOpenHelper` in WAL mode) and **OS-native transfers** (`URLSession` / `HttpURLConnection` + `WorkManager`).
 
 Because SQLite lives in the native layer, iOS `URLSessionTaskDelegate` and Android `MediaUploadWorker` write terminal transfer outcomes directly into SQLite even when the JavaScript runtime is suspended or terminated.

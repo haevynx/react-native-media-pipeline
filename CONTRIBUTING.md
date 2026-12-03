@@ -20,7 +20,7 @@ pnpm test
 
 ## Architecture & Module Boundaries
 
-- `@media-pipeline/core` (`packages/core`) is pure TypeScript and **must never** import `react-native`, `react`, `expo`, SQLite drivers, AWS/S3 SDKs, or concrete adapter packages.
+- `@rn-media-pipeline/core` (`packages/core`) is pure TypeScript and **must never** import `react-native`, `react`, `expo`, SQLite drivers, AWS/S3 SDKs, or concrete adapter packages.
 - Boundary rules are enforced automatically by `pnpm check:boundaries` (`scripts/check-boundaries.mjs`) and run in CI.
 - All code is licensed under the MIT License. Only submit original work you have the right to contribute under MIT.
 

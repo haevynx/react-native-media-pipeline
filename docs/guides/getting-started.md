@@ -11,7 +11,7 @@
 ```bash
 pnpm add react-native-media-pipeline
 # Optional adapters:
-pnpm add @media-pipeline/processor-image @media-pipeline/transport-s3 @media-pipeline/devtools
+pnpm add @rn-media-pipeline/processor-image @rn-media-pipeline/transport-s3 @rn-media-pipeline/devtools
 ```
 
 No external SQLite package is required — `react-native-media-pipeline` uses OS-bundled SQLite (`sqlite3` on iOS, `SQLiteOpenHelper` on Android) directly inside its native TurboModule.
@@ -46,8 +46,8 @@ Then rebuild your native dev client (`npx expo prebuild --clean`).
 
 ```ts
 import { createMediaPipeline } from 'react-native-media-pipeline';
-import { createImageProcessor } from '@media-pipeline/processor-image';
-import { createS3PresignedResolver, verifyS3Response } from '@media-pipeline/transport-s3';
+import { createImageProcessor } from '@rn-media-pipeline/processor-image';
+import { createS3PresignedResolver, verifyS3Response } from '@rn-media-pipeline/transport-s3';
 
 const pipeline = createMediaPipeline({
   pipelineId: 'uploads',
@@ -103,7 +103,7 @@ const unsubscribe = pipeline.on('progress', (ev) => {
 ## 4. Local Redacted Diagnostics (Optional)
 
 ```ts
-import { createDiagnosticsCollector } from '@media-pipeline/devtools';
+import { createDiagnosticsCollector } from '@rn-media-pipeline/devtools';
 
 const diagnostics = createDiagnosticsCollector(pipeline, { maxEvents: 200 });
 // Later, when a user taps "Export Diagnostics":

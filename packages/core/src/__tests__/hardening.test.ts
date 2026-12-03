@@ -1,4 +1,8 @@
-import { FakeClock, FaultInjectionTransport, MemoryStorageAdapter } from '@media-pipeline/testing';
+import {
+  FakeClock,
+  FaultInjectionTransport,
+  MemoryStorageAdapter,
+} from '@rn-media-pipeline/testing';
 import { describe, expect, it } from 'vitest';
 import type { FileStagerAdapter, ProcessorAdapter, StorageAdapter } from '../adapters';
 import { createCorePipeline } from '../pipeline';

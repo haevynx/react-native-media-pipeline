@@ -9,46 +9,46 @@ const ALWAYS_FORBIDDEN_PATTERNS = [
       specifier === 'react-native' ||
       specifier.startsWith('react-native/') ||
       specifier.startsWith('react-native-'),
-    reason: '@media-pipeline/core must not import React Native or RN packages',
+    reason: '@rn-media-pipeline/core must not import React Native or RN packages',
   },
   {
     name: 'react',
     test: (specifier) => specifier === 'react' || specifier.startsWith('react/'),
-    reason: '@media-pipeline/core must not import React UI frameworks',
+    reason: '@rn-media-pipeline/core must not import React UI frameworks',
   },
   {
     name: 'expo',
     test: (specifier) =>
       specifier === 'expo' || specifier.startsWith('expo/') || specifier.startsWith('expo-'),
-    reason: '@media-pipeline/core must not import Expo packages',
+    reason: '@rn-media-pipeline/core must not import Expo packages',
   },
   {
     name: 'sqlite',
     test: (specifier) => specifier.toLowerCase().includes('sqlite'),
-    reason: '@media-pipeline/core must not import SQLite drivers directly',
+    reason: '@rn-media-pipeline/core must not import SQLite drivers directly',
   },
   {
     name: 'aws-sdk',
     test: (specifier) => specifier === 'aws-sdk' || specifier.startsWith('@aws-sdk/'),
-    reason: '@media-pipeline/core must not import AWS/S3 SDKs',
+    reason: '@rn-media-pipeline/core must not import AWS/S3 SDKs',
   },
   {
     name: 'concrete-adapter',
     test: (specifier) =>
-      specifier === '@media-pipeline/react-native' ||
-      specifier.startsWith('@media-pipeline/react-native/') ||
-      specifier.startsWith('@media-pipeline/processor-') ||
-      specifier.startsWith('@media-pipeline/transport-') ||
-      specifier === '@media-pipeline/devtools' ||
-      specifier.startsWith('@media-pipeline/devtools/'),
-    reason: '@media-pipeline/core must not depend on concrete adapters or runtime packages',
+      specifier === '@rn-media-pipeline/react-native' ||
+      specifier.startsWith('@rn-media-pipeline/react-native/') ||
+      specifier.startsWith('@rn-media-pipeline/processor-') ||
+      specifier.startsWith('@rn-media-pipeline/transport-') ||
+      specifier === '@rn-media-pipeline/devtools' ||
+      specifier.startsWith('@rn-media-pipeline/devtools/'),
+    reason: '@rn-media-pipeline/core must not depend on concrete adapters or runtime packages',
   },
   {
     name: 'workspace-escape',
     test: (specifier) =>
       specifier.startsWith('..') &&
       /(\.\.\/)+((packages|apps)\/|react-native|testing|processor-|transport-)/.test(specifier),
-    reason: '@media-pipeline/core must not import across package boundaries via relative paths',
+    reason: '@rn-media-pipeline/core must not import across package boundaries via relative paths',
   },
 ];
 
@@ -56,8 +56,9 @@ const TEST_ONLY_PACKAGES = [
   {
     name: 'testing-package',
     test: (specifier) =>
-      specifier === '@media-pipeline/testing' || specifier.startsWith('@media-pipeline/testing/'),
-    reason: 'Production core source files must not import @media-pipeline/testing',
+      specifier === '@rn-media-pipeline/testing' ||
+      specifier.startsWith('@rn-media-pipeline/testing/'),
+    reason: 'Production core source files must not import @rn-media-pipeline/testing',
   },
 ];
 

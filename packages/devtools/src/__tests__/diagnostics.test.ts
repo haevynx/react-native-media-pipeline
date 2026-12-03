@@ -1,9 +1,13 @@
-import { createCorePipeline } from '@media-pipeline/core';
-import { FakeClock, FaultInjectionTransport, MemoryStorageAdapter } from '@media-pipeline/testing';
+import { createCorePipeline } from '@rn-media-pipeline/core';
+import {
+  FakeClock,
+  FaultInjectionTransport,
+  MemoryStorageAdapter,
+} from '@rn-media-pipeline/testing';
 import { describe, expect, it } from 'vitest';
 import { createDiagnosticsCollector } from '../index';
 
-describe('@media-pipeline/devtools', () => {
+describe('@rn-media-pipeline/devtools', () => {
   it('captures bounded events and exports a redacted JSON snapshot with zero leaked secrets', async () => {
     const clock = new FakeClock(10_000);
     const storage = new MemoryStorageAdapter();

@@ -1,4 +1,4 @@
-import { createImageProcessor } from '@media-pipeline/processor-image';
+import { createImageProcessor } from '@rn-media-pipeline/processor-image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {

@@ -2,7 +2,7 @@ import type {
   MediaJob,
   TransportProgressEvent,
   TransportStateChangeEvent,
-} from '@media-pipeline/core';
+} from '@rn-media-pipeline/core';
 import { describe, expect, test } from 'vitest';
 import { FakeClock, FaultInjectionTransport, MemoryStorageAdapter } from '../index';
 
@@ -27,7 +27,7 @@ function makeJob(overrides: Partial<MediaJob> & { id: string }): MediaJob {
   };
 }
 
-describe('@media-pipeline/testing fakes', () => {
+describe('@rn-media-pipeline/testing fakes', () => {
   test('FakeClock fires timers in chronological order and supports cancellation', () => {
     const clock = new FakeClock(1_000);
     const order: string[] = [];

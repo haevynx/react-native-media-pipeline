@@ -8,7 +8,7 @@ import type {
   RetentionPolicy,
   StorageAdapter,
   StorageInitConfig,
-} from '@media-pipeline/core';
+} from '@rn-media-pipeline/core';
 import NativeMediaPipeline, {
   type NativeStorageRecoveredEvent,
   type Spec as NativeMediaPipelineSpec,

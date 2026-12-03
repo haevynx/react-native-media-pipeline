@@ -7,7 +7,7 @@ const currentDir = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   resolve: {
     alias: {
-      '@media-pipeline/testing': path.resolve(currentDir, '../testing/src/index.ts'),
+      '@rn-media-pipeline/testing': path.resolve(currentDir, '../testing/src/index.ts'),
     },
   },
 });

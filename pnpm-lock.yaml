@@ -26,7 +26,7 @@ importers:
 
   apps/example-bare:
     dependencies:
-      '@media-pipeline/processor-image':
+      '@rn-media-pipeline/processor-image':
         specifier: workspace:*
         version: link:../../packages/processor-image
       react:
@@ -62,11 +62,11 @@ importers:
 
   packages/devtools:
     dependencies:
-      '@media-pipeline/core':
+      '@rn-media-pipeline/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@media-pipeline/testing':
+      '@rn-media-pipeline/testing':
         specifier: workspace:*
         version: link:../testing
       tsup:
@@ -75,7 +75,7 @@ importers:
 
   packages/processor-image:
     dependencies:
-      '@media-pipeline/core':
+      '@rn-media-pipeline/core':
         specifier: workspace:*
         version: link:../core
       react-native:
@@ -88,7 +88,7 @@ importers:
 
   packages/react-native:
     dependencies:
-      '@media-pipeline/core':
+      '@rn-media-pipeline/core':
         specifier: workspace:*
         version: link:../core
       react-native:
@@ -101,7 +101,7 @@ importers:
 
   packages/testing:
     dependencies:
-      '@media-pipeline/core':
+      '@rn-media-pipeline/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -114,7 +114,7 @@ importers:
 
   packages/transport-s3:
     dependencies:
-      '@media-pipeline/core':
+      '@rn-media-pipeline/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:

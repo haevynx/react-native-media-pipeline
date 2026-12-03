@@ -19,7 +19,7 @@ I built **`react-native-media-pipeline`** to give React Native & Expo teams one 
 - **Deterministic state machine & startup reconciliation:** Native delegates write terminal outcomes directly into SQLite even if JS is suspended; `pipeline.initialize()` reconciles completed, failed, still-running, stale, and orphaned OS tasks on relaunch.
 - **OS Background Transfers (with honest OS limits):** iOS `URLSessionConfiguration.background` + Android `WorkManager` / Foreground Service — and clear docs explaining force-quit/force-stop realities instead of making impossible promises.
 - **Security by default:** Dynamic `resolveRequest(job)` callback so Bearer tokens and short-lived S3 presigned URLs are never persisted to SQLite or leaked in logs.
-- **Optional zero-bloat adapters:** `@media-pipeline/processor-image` (OS-native `ImageIO` / `BitmapFactory` downsampling + EXIF GPS stripping), `@media-pipeline/transport-s3` (presigned PUT/POST + multipart), and `@media-pipeline/devtools` (redacted local diagnostics).
+- **Optional zero-bloat adapters:** `@rn-media-pipeline/processor-image` (OS-native `ImageIO` / `BitmapFactory` downsampling + EXIF GPS stripping), `@rn-media-pipeline/transport-s3` (presigned PUT/POST + multipart), and `@rn-media-pipeline/devtools` (redacted local diagnostics).
 
 Repo (MIT, 111 automated tests across TypeScript, Swift XCTest & Android JUnit/Robolectric):
 https://github.com/haevynx/react-native-media-pipeline

@@ -5,8 +5,8 @@
     "types": ["node"],
     "noEmit": true,
     "paths": {
-      "@media-pipeline/core": ["./src/index.ts"],
-      "@media-pipeline/testing": ["../testing/src/index.ts"]
+      "@rn-media-pipeline/core": ["./src/index.ts"],
+      "@rn-media-pipeline/testing": ["../testing/src/index.ts"]
     }
   },
   "include": ["src"]

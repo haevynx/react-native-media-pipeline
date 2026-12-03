@@ -1,4 +1,4 @@
-import type { Clock } from '@media-pipeline/core';
+import type { Clock } from '@rn-media-pipeline/core';
 
 interface ScheduledTimer {
   id: number;

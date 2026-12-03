@@ -1,4 +1,4 @@
-import type { FileStagerAdapter, StagedFileResult } from '@media-pipeline/core';
+import type { FileStagerAdapter, StagedFileResult } from '@rn-media-pipeline/core';
 import NativeMediaPipeline, {
   type Spec as NativeMediaPipelineSpec,
 } from '../specs/NativeMediaPipeline';

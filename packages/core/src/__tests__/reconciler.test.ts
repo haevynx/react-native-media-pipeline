@@ -1,4 +1,8 @@
-import { FakeClock, FaultInjectionTransport, MemoryStorageAdapter } from '@media-pipeline/testing';
+import {
+  FakeClock,
+  FaultInjectionTransport,
+  MemoryStorageAdapter,
+} from '@rn-media-pipeline/testing';
 import { describe, expect, test, vi } from 'vitest';
 import type { FileStagerAdapter } from '../adapters';
 import { PipelineEventBus } from '../event-bus';

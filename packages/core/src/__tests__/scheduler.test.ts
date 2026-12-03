@@ -1,4 +1,4 @@
-import { FakeClock } from '@media-pipeline/testing';
+import { FakeClock } from '@rn-media-pipeline/testing';
 import { describe, expect, test, vi } from 'vitest';
 import { PipelineEventBus } from '../event-bus';
 import { JobScheduler } from '../scheduler';

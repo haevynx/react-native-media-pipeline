@@ -1,4 +1,4 @@
-import type { MediaAttemptRecord, MediaJob, MediaTransferRecord } from '@media-pipeline/core';
+import type { MediaAttemptRecord, MediaJob, MediaTransferRecord } from '@rn-media-pipeline/core';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const {
@@ -687,7 +687,7 @@ describe('react-native-media-pipeline native adapters and entrypoint', () => {
     expect(mockNativeModule.cancelTransfer).toHaveBeenCalledWith('p1', 't1');
   });
 
-  test('re-exports @media-pipeline/core error classes and constants', () => {
+  test('re-exports @rn-media-pipeline/core error classes and constants', () => {
     const err = new MediaPipelineError({ code: 'INVALID_SOURCE', message: 'bad uri' });
     expect(err).toBeInstanceOf(Error);
     expect(err.code).toBe('INVALID_SOURCE');

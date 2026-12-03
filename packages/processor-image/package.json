@@ -1,6 +1,6 @@
 {
-  "name": "@media-pipeline/processor-image",
-  "version": "0.2.0-alpha.0",
+  "name": "@rn-media-pipeline/processor-image",
+  "version": "0.4.0-beta.0",
   "description": "OS-native image validation, resizing, compression, and EXIF policy processor for react-native-media-pipeline",
   "license": "MIT",
   "type": "module",
@@ -39,7 +39,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@media-pipeline/core": "workspace:*"
+    "@rn-media-pipeline/core": "workspace:*"
   },
   "peerDependencies": {
     "react-native": ">=0.76.0"

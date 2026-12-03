@@ -4,7 +4,7 @@ import {
   type ResolvedUploadRequest,
   type ResolveRequestFn,
   type VerifyResponseContext,
-} from '@media-pipeline/core';
+} from '@rn-media-pipeline/core';
 
 /** Minimum S3 non-final multipart chunk size (5 MiB). */
 export const MIN_S3_PART_SIZE_BYTES = 5 * 1024 * 1024;

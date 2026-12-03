@@ -1,4 +1,4 @@
-import { MediaPipelineError, type MediaJob } from '@media-pipeline/core';
+import { MediaPipelineError, type MediaJob } from '@rn-media-pipeline/core';
 import { describe, expect, it, vi } from 'vitest';
 import { createImageProcessor } from '../image-processor';
 import { detectImageMimeFromBytes } from '../magic-bytes';
@@ -22,7 +22,7 @@ function makeJob(id = 'job-img-1'): MediaJob {
   };
 }
 
-describe('@media-pipeline/processor-image', () => {
+describe('@rn-media-pipeline/processor-image', () => {
   it('detectImageMimeFromBytes identifies JPEG, PNG, WebP, HEIC and rejects plain text/spoofed headers', () => {
     const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
     const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);

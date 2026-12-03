@@ -11,7 +11,7 @@ import {
   type TransportStartResult,
   type TransportStateChangeEvent,
   type TransportUploadContext,
-} from '@media-pipeline/core';
+} from '@rn-media-pipeline/core';
 import NativeMediaPipeline, {
   type NativeActiveTransfer,
   type NativeTransferRequest,
