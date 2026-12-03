@@ -1,6 +1,7 @@
 import { MediaPipelineError, type MediaJob } from '@rn-media-pipeline/core';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  createInMemoryS3MultipartSessionStore,
   createS3MultipartCoordinator,
   createS3PresignedResolver,
   createS3ResponseVerifier,
@@ -174,5 +175,76 @@ describe('@rn-media-pipeline/transport-s3', () => {
     const customVerifier = createS3ResponseVerifier({ requireEtag: false, customVerify });
     await customVerifier({ job, httpStatus: 201, headers: {} });
     expect(customVerify).toHaveBeenCalledTimes(1);
+  });
+
+  it('persists completed parts via sessionStore and resumes after simulated crash without re-uploading', async () => {
+    const sessionStore = createInMemoryS3MultipartSessionStore();
+    const totalBytes = 20 * 1024 * 1024; // 4 parts of 5 MiB
+    const job = makeJob('j-durable');
+    let failOnPart3 = true;
+
+    const initiate = vi.fn().mockResolvedValue({ uploadId: 'up-durable', key: 'uploads/big.mp4' });
+    const signPart = vi.fn().mockImplementation(async ({ partNumber }) => ({
+      url: `https://bucket.s3.amazonaws.com/uploads/big.mp4?partNumber=${partNumber}`,
+    }));
+    const uploadPart = vi.fn().mockImplementation(async ({ partNumber }) => {
+      if (partNumber === 3 && failOnPart3) {
+        failOnPart3 = false;
+        throw new Error('simulated app kill on part 3');
+      }
+      return { etag: `"etag-${partNumber}"` };
+    });
+    const complete = vi.fn().mockResolvedValue({ etag: '"final-durable-etag"' });
+    const abort = vi.fn().mockResolvedValue(undefined);
+
+    const coordinator = createS3MultipartCoordinator({
+      partSizeBytes: MIN_S3_PART_SIZE_BYTES,
+      sessionStore,
+      initiate,
+      signPart,
+      uploadPart,
+      complete,
+      abort,
+    });
+
+    // Run 1: uploads parts 1 & 2, fails on part 3 -> session preserved, abort NOT called
+    await expect(coordinator.execute({ job, totalBytes })).rejects.toThrow(
+      'simulated app kill on part 3',
+    );
+    expect(initiate).toHaveBeenCalledTimes(1);
+    expect(abort).not.toHaveBeenCalled();
+    expect((await sessionStore.load(job.id))?.completedParts).toHaveLength(2);
+
+    // Run 2 (after restart): skips initiate & parts 1-2, uploads only parts 3 & 4, completes & clears session
+    const resumed = await coordinator.execute({ job, totalBytes });
+    expect(initiate).toHaveBeenCalledTimes(1);
+    expect(uploadPart).toHaveBeenCalledTimes(5); // part 1, 2, 3(fail), 3(ok), 4(ok)
+    expect(resumed.resumedPartsCount).toBe(2);
+    expect(resumed.etag).toBe('"final-durable-etag"');
+    expect(complete).toHaveBeenCalledWith({
+      uploadId: 'up-durable',
+      key: 'uploads/big.mp4',
+      parts: [
+        { partNumber: 1, etag: '"etag-1"' },
+        { partNumber: 2, etag: '"etag-2"' },
+        { partNumber: 3, etag: '"etag-3"' },
+        { partNumber: 4, etag: '"etag-4"' },
+      ],
+    });
+    expect(await sessionStore.load(job.id)).toBeNull();
+
+    // Explicit abortSession test
+    await sessionStore.save({
+      jobId: 'j-abort',
+      uploadId: 'up-abort',
+      key: 'uploads/abort.mp4',
+      partSizeBytes: MIN_S3_PART_SIZE_BYTES,
+      totalBytes,
+      completedParts: [{ partNumber: 1, etag: '"e1"' }],
+      updatedAt: Date.now(),
+    });
+    await coordinator.abortSession('j-abort');
+    expect(abort).toHaveBeenCalledWith({ uploadId: 'up-abort', key: 'uploads/abort.mp4' });
+    expect(await sessionStore.load('j-abort')).toBeNull();
   });
 });

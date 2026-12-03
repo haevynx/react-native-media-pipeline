@@ -162,8 +162,69 @@ export interface S3MultipartCompletedPart {
   etag: string;
 }
 
+export interface S3MultipartSession {
+  jobId: string;
+  uploadId: string;
+  key: string;
+  partSizeBytes: number;
+  totalBytes: number;
+  completedParts: S3MultipartCompletedPart[];
+  updatedAt: number;
+}
+
+/**
+ * Persistence contract for durable restart-resumable S3 multipart uploads.
+ * Implement with SQLite, MMKV, AsyncStorage, or `createInMemoryS3MultipartSessionStore()`.
+ */
+export interface S3MultipartSessionStore {
+  load(jobId: string): Promise<S3MultipartSession | null> | S3MultipartSession | null;
+  save(session: S3MultipartSession): Promise<void> | void;
+  remove(jobId: string): Promise<void> | void;
+}
+
+export function createInMemoryS3MultipartSessionStore(): S3MultipartSessionStore {
+  const sessions = new Map<string, S3MultipartSession>();
+  return {
+    load(jobId: string): S3MultipartSession | null {
+      const found = sessions.get(jobId);
+      if (!found) return null;
+      return {
+        ...found,
+        completedParts: found.completedParts.map((p) => ({ ...p })),
+      };
+    },
+    save(session: S3MultipartSession): void {
+      sessions.set(session.jobId, {
+        ...session,
+        completedParts: session.completedParts.map((p) => ({ ...p })),
+      });
+    },
+    remove(jobId: string): void {
+      sessions.delete(jobId);
+    },
+  };
+}
+
 export interface S3MultipartCoordinatorOptions {
   partSizeBytes?: number;
+  /**
+   * Optional persistence store for multipart sessions & completed part ETags.
+   * When provided, `execute()` automatically resumes from the last persisted part
+   * after network drops or app restarts without re-uploading completed parts.
+   */
+  sessionStore?: S3MultipartSessionStore;
+  /**
+   * Whether to call `abort()` when `execute()` throws.
+   * Defaults to `false` when `sessionStore` is provided (preserving progress for resume)
+   * and `true` when running without a `sessionStore`.
+   */
+  abortOnError?: boolean;
+  onPartCompleted?: (ctx: {
+    job: MediaJob;
+    part: S3MultipartCompletedPart;
+    completedCount: number;
+    totalParts: number;
+  }) => void;
   initiate: (ctx: {
     job: MediaJob;
     totalBytes: number;
@@ -193,21 +254,31 @@ export interface S3MultipartCoordinatorOptions {
   abort: (ctx: { uploadId: string; key: string }) => Promise<void>;
 }
 
+export interface S3MultipartExecutionResult {
+  uploadId: string;
+  key: string;
+  etag: string;
+  parts: S3MultipartCompletedPart[];
+  resumedPartsCount: number;
+}
+
 export interface S3MultipartCoordinator {
   execute(ctx: {
     job: MediaJob;
     totalBytes: number;
     signal?: AbortSignal;
-  }): Promise<{ uploadId: string; key: string; etag: string; parts: S3MultipartCompletedPart[] }>;
+  }): Promise<S3MultipartExecutionResult>;
+  /** Explicitly aborts a persisted multipart session on S3 and clears it from `sessionStore`. */
+  abortSession(jobId: string): Promise<void>;
 }
 
 /**
- * Single-run in-memory S3 multipart upload coordinator (initiates session, uploads >= 5 MiB
- * parts sequentially, completes, or aborts on error).
+ * S3 multipart upload coordinator (>= 5 MiB part size rule).
  *
- * Note: Part ETags are held in memory for the current execution and are NOT yet persisted to
- * SQLite across app restarts. Durable restart-resumable S3 multipart is planned for v0.6;
- * for restart-resumable chunked uploads today, use `@rn-media-pipeline/transport-tus`.
+ * - Without `sessionStore`: operates as a single-run in-memory coordinator (aborts on error).
+ * - With `sessionStore`: operates as a durable resumable multipart engine that persists
+ *   `uploadId`, `key`, and each completed part ETag so interrupted uploads resume at the exact
+ *   next missing part after network drops or app restarts.
  */
 export function createS3MultipartCoordinator(
   options: S3MultipartCoordinatorOptions,
@@ -219,6 +290,9 @@ export function createS3MultipartCoordinator(
     );
   }
 
+  const sessionStore = options.sessionStore;
+  const shouldAbortOnError = options.abortOnError ?? sessionStore === undefined;
+
   return {
     async execute({ job, totalBytes, signal }) {
       if (!Number.isFinite(totalBytes) || totalBytes <= 0) {
@@ -228,26 +302,66 @@ export function createS3MultipartCoordinator(
         });
       }
 
-      const { uploadId, key } = await options.initiate({ job, totalBytes });
-      const parts: S3MultipartCompletedPart[] = [];
+      const partCount = Math.ceil(totalBytes / partSizeBytes);
+      let session: S3MultipartSession | null = null;
+      let resumedPartsCount = 0;
+
+      if (sessionStore) {
+        const existing = await sessionStore.load(job.id);
+        if (
+          existing &&
+          existing.totalBytes === totalBytes &&
+          existing.partSizeBytes === partSizeBytes
+        ) {
+          session = {
+            ...existing,
+            completedParts: [...existing.completedParts],
+          };
+          resumedPartsCount = session.completedParts.length;
+        }
+      }
+
+      if (!session) {
+        const initiated = await options.initiate({ job, totalBytes });
+        session = {
+          jobId: job.id,
+          uploadId: initiated.uploadId,
+          key: initiated.key,
+          partSizeBytes,
+          totalBytes,
+          completedParts: [],
+          updatedAt: Date.now(),
+        };
+        if (sessionStore) {
+          await sessionStore.save(session);
+        }
+      }
+
+      const completedByPartNumber = new Map<number, S3MultipartCompletedPart>();
+      for (const part of session.completedParts) {
+        completedByPartNumber.set(part.partNumber, part);
+      }
 
       try {
-        const partCount = Math.ceil(totalBytes / partSizeBytes);
         for (let i = 0; i < partCount; i += 1) {
+          const partNumber = i + 1;
+          if (completedByPartNumber.has(partNumber)) {
+            continue;
+          }
           if (signal?.aborted) {
             throw new MediaPipelineError({
               code: 'CANCELLED',
               message: 'S3 multipart upload cancelled',
             });
           }
-          const partNumber = i + 1;
+
           const offsetBytes = i * partSizeBytes;
           const lengthBytes = Math.min(partSizeBytes, totalBytes - offsetBytes);
 
           const signed = await options.signPart({
             job,
-            uploadId,
-            key,
+            uploadId: session.uploadId,
+            key: session.key,
             partNumber,
             offsetBytes,
             lengthBytes,
@@ -265,16 +379,66 @@ export function createS3MultipartCoordinator(
           if (signal !== undefined) {
             uploadInput.signal = signal;
           }
+
           const { etag } = await options.uploadPart(uploadInput);
-          parts.push({ partNumber, etag });
+          const completedPart: S3MultipartCompletedPart = { partNumber, etag };
+          completedByPartNumber.set(partNumber, completedPart);
+          session.completedParts = Array.from(completedByPartNumber.values()).sort(
+            (a, b) => a.partNumber - b.partNumber,
+          );
+          session.updatedAt = Date.now();
+
+          if (sessionStore) {
+            await sessionStore.save(session);
+          }
+
+          options.onPartCompleted?.({
+            job,
+            part: completedPart,
+            completedCount: session.completedParts.length,
+            totalParts: partCount,
+          });
         }
 
-        const completed = await options.complete({ uploadId, key, parts });
-        return { uploadId, key, etag: completed.etag, parts };
+        const sortedParts = Array.from(completedByPartNumber.values()).sort(
+          (a, b) => a.partNumber - b.partNumber,
+        );
+        const completed = await options.complete({
+          uploadId: session.uploadId,
+          key: session.key,
+          parts: sortedParts,
+        });
+
+        if (sessionStore) {
+          await sessionStore.remove(job.id);
+        }
+
+        return {
+          uploadId: session.uploadId,
+          key: session.key,
+          etag: completed.etag,
+          parts: sortedParts,
+          resumedPartsCount,
+        };
       } catch (err) {
-        await options.abort({ uploadId, key }).catch(() => undefined);
+        if (shouldAbortOnError) {
+          await options
+            .abort({ uploadId: session.uploadId, key: session.key })
+            .catch(() => undefined);
+          if (sessionStore) {
+            await sessionStore.remove(job.id);
+          }
+        }
         throw err;
       }
+    },
+
+    async abortSession(jobId: string): Promise<void> {
+      if (!sessionStore) return;
+      const existing = await sessionStore.load(jobId);
+      if (!existing) return;
+      await options.abort({ uploadId: existing.uploadId, key: existing.key });
+      await sessionStore.remove(jobId);
     },
   };
 }

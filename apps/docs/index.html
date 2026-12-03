@@ -283,8 +283,8 @@
       <section class="metrics-strip" aria-label="Verified project metrics">
         <div class="container metrics-grid">
           <div class="metric-card">
-            <div class="metric-value">120 Tests</div>
-            <div class="metric-label">75 TS · 17 Swift XCTest · 28 Kotlin (API 24 &amp; 34)</div>
+            <div class="metric-value">121 Tests</div>
+            <div class="metric-label">76 TS · 17 Swift XCTest · 28 Kotlin (API 24 &amp; 34)</div>
           </div>
           <div class="metric-card">
             <div class="metric-value">RN &ge; 0.76</div>
@@ -943,15 +943,15 @@ const pipeline = createMediaPipeline({
                     <span>Copy</span>
                   </button>
                 </div>
-                <pre class="code-pre" data-lang="ts"><code>import { attachDevTools } from '@rn-media-pipeline/devtools';
+                <pre class="code-pre" data-lang="ts"><code>import { createDiagnosticsCollector } from '@rn-media-pipeline/devtools';
 
-const devtools = attachDevTools(pipeline, {
+const collector = createDiagnosticsCollector(pipeline, {
   maxEvents: 200,
 });
 
 // Export a redacted snapshot (Authorization, Cookie, X-Api-Key,
 // and presigned URL query strings like ?X-Amz-Signature=... are stripped)
-const snapshot = await devtools.exportSnapshot();
+const snapshot = await collector.exportSnapshot();
 console.log(JSON.stringify(snapshot, null, 2));</code></pre>
               </div>
             </div>
@@ -1032,7 +1032,7 @@ console.log(JSON.stringify(snapshot, null, 2));</code></pre>
               <span class="pkg-name">@rn-media-pipeline/transport-s3</span>
               <p class="pkg-desc">
                 Presigned PUT/POST resolver, configurable response/SHA-256 validation, and
-                single-run &ge; 5 MiB multipart coordinator for S3, R2, and MinIO.
+                resumable &ge; 5 MiB multipart coordinator (with sessionStore) for S3, R2 &amp; MinIO.
               </p>
               <div class="pkg-foot">
                 <span>v0.5.0-beta.0</span>
