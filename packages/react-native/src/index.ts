@@ -32,6 +32,16 @@ export type {
   Spec as NativeMediaPipelineSpec,
 } from './specs/NativeMediaPipeline';
 export { NativeFileStager, NativeHttpTransport, NativeMediaPipeline, NativeSQLiteStorage };
+export {
+  createPipelineQueueStore,
+  type JobProgressInfo,
+  type PipelineQueueSnapshot,
+  type PipelineQueueStore,
+  type UsePipelineQueueResult,
+  type UseUploadJobResult,
+  usePipelineQueue,
+  useUploadJob,
+} from './hooks';
 export type {
   AndroidBackgroundNotificationOptions,
   BackgroundTransferOptions,

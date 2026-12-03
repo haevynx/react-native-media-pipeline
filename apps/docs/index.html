@@ -24,6 +24,22 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://haevynx.github.io/react-native-media-pipeline/" />
+    <meta
+      property="og:image"
+      content="https://haevynx.github.io/react-native-media-pipeline/og-image.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="react-native-media-pipeline" />
+    <meta
+      name="twitter:description"
+      content="One pipeline. Any media. Any backend. Reliable execution for React Native New Architecture."
+    />
+    <meta
+      name="twitter:image"
+      content="https://haevynx.github.io/react-native-media-pipeline/og-image.jpg"
+    />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -257,8 +273,8 @@
       <section class="metrics-strip" aria-label="Verified project metrics">
         <div class="container metrics-grid">
           <div class="metric-card">
-            <div class="metric-value">111 Tests</div>
-            <div class="metric-label">66 TS · 17 Swift XCTest · 28 Kotlin (API 24 &amp; 34)</div>
+            <div class="metric-value">115 Tests</div>
+            <div class="metric-label">70 TS · 17 Swift XCTest · 28 Kotlin (API 24 &amp; 34)</div>
           </div>
           <div class="metric-card">
             <div class="metric-value">RN &ge; 0.76</div>
@@ -640,6 +656,9 @@
               <button type="button" class="docs-tab" role="tab" id="tab-quickstart" aria-selected="true" aria-controls="panel-quickstart">
                 Quick Start
               </button>
+              <button type="button" class="docs-tab" role="tab" id="tab-hooks" aria-selected="false" aria-controls="panel-hooks" tabindex="-1">
+                React Hooks
+              </button>
               <button type="button" class="docs-tab" role="tab" id="tab-expo" aria-selected="false" aria-controls="panel-expo" tabindex="-1">
                 Expo &amp; Bare Setup
               </button>
@@ -713,8 +732,45 @@ const job = await pipeline.enqueue({
 });
 
 const unsubscribe = pipeline.on('progress', (event) =&gt; {
-  console.log(`${event.jobId}: ${Math.round(event.progress * 100)}%`);
+  console.log(`${event.jobId}: ${Math.round(event.fraction * 100)}%`);
 });</code></pre>
+              </div>
+            </div>
+
+            <!-- Panel 1b: React Hooks -->
+            <div class="docs-panel" role="tabpanel" id="panel-hooks" aria-labelledby="tab-hooks" hidden>
+              <p class="docs-panel-intro">
+                Use <code>usePipelineQueue</code> and <code>useUploadJob</code> (backed by React
+                18/19 <code>useSyncExternalStore</code>) to bind live upload state, byte progress,
+                and retry/cancel actions to your React Native screens in a few lines.
+              </p>
+
+              <div class="code-block">
+                <div class="code-block-head">
+                  <span class="code-filename">src/UploadQueueScreen.tsx</span>
+                  <button type="button" class="copy-btn code-copy-btn" aria-label="Copy code">
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="code-pre" data-lang="ts"><code>import { usePipelineQueue, useUploadJob } from 'react-native-media-pipeline';
+import { pipeline } from './uploadPipeline';
+
+export function UploadQueueBadge() {
+  const { jobs, progressByJobId, activeCount, cancel, retry } = usePipelineQueue(pipeline);
+
+  return (
+    &lt;Text&gt;
+      {activeCount} active · {jobs.length} total
+    &lt;/Text&gt;
+  );
+}
+
+export function UploadProgressRow({ jobId }: { jobId: string }) {
+  const { job, progress, isUploading, isFailed, retry, cancel } = useUploadJob(pipeline, jobId);
+  const pct = Math.round(progress.fraction * 100);
+
+  return &lt;Text&gt;{job?.source.fileName}: {pct}% ({job?.status})&lt;/Text&gt;;
+}</code></pre>
               </div>
             </div>
 
