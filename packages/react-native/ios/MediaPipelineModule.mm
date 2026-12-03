@@ -264,6 +264,12 @@ RCT_EXPORT_MODULE(MediaPipeline)
   if (request.fieldsJson() != nil) {
     dict[@"fieldsJson"] = request.fieldsJson();
   }
+  if (request.background().has_value()) {
+    dict[@"background"] = @(request.background().value());
+  }
+  if (request.iosDiscretionary().has_value()) {
+    dict[@"iosDiscretionary"] = @(request.iosDiscretionary().value());
+  }
 
   [_impl startTransfer:pipelineId
            requestDict:dict

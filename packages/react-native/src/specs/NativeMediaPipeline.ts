@@ -27,6 +27,11 @@ export interface NativeTransferRequest {
   headersJson?: string;
   fieldsJson?: string;
   captureResponse: boolean;
+  background?: boolean;
+  iosDiscretionary?: boolean;
+  androidNotificationChannelId?: string;
+  androidNotificationTitle?: string;
+  androidNotificationText?: string;
 }
 
 export interface NativeStartTransferResult {

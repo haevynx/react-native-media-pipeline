@@ -12,6 +12,8 @@ public struct NativeTransferRequest {
     public let headersJson: String?
     public let fieldsJson: String?
     public let captureResponse: Bool
+    public let background: Bool
+    public let iosDiscretionary: Bool
 
     public init(
         jobId: String,
@@ -24,7 +26,9 @@ public struct NativeTransferRequest {
         mimeType: String,
         headersJson: String?,
         fieldsJson: String?,
-        captureResponse: Bool
+        captureResponse: Bool,
+        background: Bool = false,
+        iosDiscretionary: Bool = false
     ) {
         self.jobId = jobId
         self.fileUri = fileUri
@@ -37,6 +41,8 @@ public struct NativeTransferRequest {
         self.headersJson = headersJson
         self.fieldsJson = fieldsJson
         self.captureResponse = captureResponse
+        self.background = background
+        self.iosDiscretionary = iosDiscretionary
     }
 }
 
@@ -308,6 +314,8 @@ public final class HttpTransferEngine: NSObject, @unchecked Sendable {
     private let lock = NSLock()
     private var contextsByTaskIdentifier: [Int: TaskContext] = [:]
     private var contextsByNativeTaskId: [String: TaskContext] = [:]
+    private var backgroundSessions: [String: URLSession] = [:]
+    private var delegateQueue: OperationQueue!
     private var session: URLSession!
 
     public init(
@@ -324,18 +332,46 @@ public final class HttpTransferEngine: NSObject, @unchecked Sendable {
         self.onProgress = onProgress
         self.onStateChange = onStateChange
         super.init()
-        let delegateQueue = OperationQueue()
-        delegateQueue.maxConcurrentOperationCount = 1
-        delegateQueue.name = "com.mediapipeline.http.delegate"
+        let queue = OperationQueue()
+        queue.maxConcurrentOperationCount = 1
+        queue.name = "com.mediapipeline.http.delegate"
+        self.delegateQueue = queue
         self.session = URLSession(
             configuration: sessionConfiguration,
             delegate: self,
-            delegateQueue: delegateQueue
+            delegateQueue: queue
         )
     }
 
     public func invalidate() {
         session.invalidateAndCancel()
+        lock.lock()
+        let bgSessions = Array(backgroundSessions.values)
+        backgroundSessions.removeAll()
+        lock.unlock()
+        for bg in bgSessions {
+            bg.invalidateAndCancel()
+        }
+    }
+
+    private func backgroundSession(for pipelineId: String, discretionary: Bool) -> URLSession {
+        let bundleId = Bundle.main.bundleIdentifier ?? "com.mediapipeline"
+        let identifier = MediaPipelineBackgroundHandler.sessionIdentifier(
+            bundleId: bundleId,
+            pipelineId: pipelineId
+        )
+        lock.lock()
+        if let existing = backgroundSessions[identifier] {
+            lock.unlock()
+            return existing
+        }
+        let config = URLSessionConfiguration.background(withIdentifier: identifier)
+        config.isDiscretionary = discretionary
+        config.sessionSendsLaunchEvents = true
+        let bgSession = URLSession(configuration: config, delegate: self, delegateQueue: delegateQueue)
+        backgroundSessions[identifier] = bgSession
+        lock.unlock()
+        return bgSession
     }
 
     /// Exposed for deterministic unit testing of progress throttling without wall-clock sleeps.
@@ -430,7 +466,11 @@ public final class HttpTransferEngine: NSObject, @unchecked Sendable {
             tracker: tracker
         )
 
-        let task = session.uploadTask(with: urlRequest, fromFile: uploadFileURL)
+        let targetSession: URLSession = request.background
+            ? backgroundSession(for: pipelineId, discretionary: request.iosDiscretionary)
+            : session
+        let task = targetSession.uploadTask(with: urlRequest, fromFile: uploadFileURL)
+        task.taskDescription = "\(pipelineId)::\(request.jobId)::\(nativeTaskId)"
         context.task = task
 
         lock.lock()
@@ -792,5 +832,11 @@ extension HttpTransferEngine: URLSessionTaskDelegate, URLSessionDataDelegate {
                 errorMessage: errorMessage
             )
         )
+    }
+
+    public func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {
+        if let identifier = session.configuration.identifier {
+            MediaPipelineBackgroundHandler.shared.finishEvents(forIdentifier: identifier)
+        }
     }
 }
