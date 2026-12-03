@@ -97,8 +97,13 @@ export function applyAndroidManifestPermissions(
       .filter((name): name is string => typeof name === 'string' && name.length > 0),
   );
 
+  const backgroundPermissions = options.enableBackgroundModes
+    ? ['android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_DATA_SYNC']
+    : [];
+
   const requestedPermissions = [
     ...DEFAULT_ANDROID_PERMISSIONS,
+    ...backgroundPermissions,
     ...(options.androidPermissions ?? []),
   ];
 
@@ -151,12 +156,18 @@ export function applyIosInfoPlist(
 function buildSwiftAppDelegateBlock(sessionIdentifier: string): string {
   return [
     `  ${GENERATED_BLOCK_BEGIN}`,
-    `  // Reserved background URLSession hook scaffold for react-native-media-pipeline (${sessionIdentifier})`,
+    `  // Background URLSession handoff for react-native-media-pipeline (${sessionIdentifier})`,
     '  public override func application(',
     '    _ application: UIApplication,',
     '    handleEventsForBackgroundURLSession identifier: String,',
     '    completionHandler: @escaping () -> Void',
     '  ) {',
+    '    if MediaPipelineBackgroundHandler.shared.handleEventsForBackgroundURLSession(',
+    '      identifier: identifier,',
+    '      completionHandler: completionHandler',
+    '    ) {',
+    '      return',
+    '    }',
     '    super.application(',
     '      application,',
     '      handleEventsForBackgroundURLSession: identifier,',

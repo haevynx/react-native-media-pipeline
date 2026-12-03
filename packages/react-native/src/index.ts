@@ -13,6 +13,8 @@ import NativeMediaPipeline, {
 import { NativeFileStager } from './stager/native-file-stager';
 import { NativeSQLiteStorage } from './storage/native-sqlite-storage';
 import {
+  type AndroidBackgroundNotificationOptions,
+  type BackgroundTransferOptions,
   NativeHttpTransport,
   type NativeHttpTransportOptions,
 } from './transport/native-http-transport';
@@ -30,13 +32,18 @@ export type {
   Spec as NativeMediaPipelineSpec,
 } from './specs/NativeMediaPipeline';
 export { NativeFileStager, NativeHttpTransport, NativeMediaPipeline, NativeSQLiteStorage };
-export type { NativeHttpTransportOptions };
+export type {
+  AndroidBackgroundNotificationOptions,
+  BackgroundTransferOptions,
+  NativeHttpTransportOptions,
+};
 
 export type MediaPipelineOptions = Omit<CorePipelineOptions, 'storage' | 'transport' | 'stager'> & {
   storage?: StorageAdapter;
   transport?: TransportAdapter;
   stager?: FileStagerAdapter;
   nativeModule?: NativeMediaPipelineSpec;
+  background?: BackgroundTransferOptions;
 };
 
 export function createMediaPipeline(options: MediaPipelineOptions = {}): MediaPipeline {
@@ -46,11 +53,16 @@ export function createMediaPipeline(options: MediaPipelineOptions = {}): MediaPi
     storage,
     transport,
     stager,
+    background,
     ...rest
   } = options;
 
   const resolvedStorage = storage ?? new NativeSQLiteStorage(nativeModule);
-  const resolvedTransport = transport ?? new NativeHttpTransport({ pipelineId, nativeModule });
+  const transportOpts: NativeHttpTransportOptions = { pipelineId, nativeModule };
+  if (background !== undefined) {
+    transportOpts.background = background;
+  }
+  const resolvedTransport = transport ?? new NativeHttpTransport(transportOpts);
   const resolvedStager = stager ?? new NativeFileStager(nativeModule);
 
   return createCorePipeline({

@@ -19,9 +19,22 @@ import NativeMediaPipeline, {
   type Spec as NativeMediaPipelineSpec,
 } from '../specs/NativeMediaPipeline';
 
+export interface AndroidBackgroundNotificationOptions {
+  channelId?: string;
+  title?: string;
+  text?: string;
+}
+
+export interface BackgroundTransferOptions {
+  enabled?: boolean;
+  iosDiscretionary?: boolean;
+  androidNotification?: AndroidBackgroundNotificationOptions;
+}
+
 export interface NativeHttpTransportOptions {
   pipelineId?: string;
   nativeModule?: NativeMediaPipelineSpec;
+  background?: BackgroundTransferOptions;
 }
 
 function parseHeadersJson(headersJson: string | undefined): Record<string, string> | undefined {
@@ -102,10 +115,12 @@ export class NativeHttpTransport implements TransportAdapter {
 
   private readonly pipelineId: string;
   private readonly nativeModule: NativeMediaPipelineSpec;
+  private readonly backgroundOptions: BackgroundTransferOptions | undefined;
 
   constructor(options: NativeHttpTransportOptions = {}) {
     this.pipelineId = options.pipelineId ?? DEFAULT_PIPELINE_ID;
     this.nativeModule = options.nativeModule ?? NativeMediaPipeline;
+    this.backgroundOptions = options.background;
   }
 
   async upload(context: TransportUploadContext): Promise<TransportStartResult> {
@@ -128,6 +143,22 @@ export class NativeHttpTransport implements TransportAdapter {
     }
     if (context.request.fields !== undefined) {
       request.fieldsJson = JSON.stringify(context.request.fields);
+    }
+    if (this.backgroundOptions?.enabled) {
+      request.background = true;
+      if (this.backgroundOptions.iosDiscretionary !== undefined) {
+        request.iosDiscretionary = this.backgroundOptions.iosDiscretionary;
+      }
+      const notif = this.backgroundOptions.androidNotification;
+      if (notif?.channelId !== undefined) {
+        request.androidNotificationChannelId = notif.channelId;
+      }
+      if (notif?.title !== undefined) {
+        request.androidNotificationTitle = notif.title;
+      }
+      if (notif?.text !== undefined) {
+        request.androidNotificationText = notif.text;
+      }
     }
 
     const result = await this.nativeModule.startTransfer(context.pipelineId, request);
