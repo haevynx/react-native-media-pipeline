@@ -76,7 +76,7 @@ Security & modularity by default:
 **Tweet 4/4:**
 
 ```text
-All 5 packages are live on npm with Provenance (v0.4.0-beta.3), MIT licensed, and backed by 115 automated tests across TypeScript, Swift XCTest, and Android Kotlin (API 24 & 34).
+All 5 packages are live on npm with Provenance (v0.5.0-beta.0), MIT licensed, and backed by 115 automated tests across TypeScript, Swift XCTest, and Android Kotlin (API 24 & 34).
 
 npm install react-native-media-pipeline
 
@@ -89,7 +89,7 @@ Feedback & PRs welcome!
 ## 3. Expo Discord (`#show-and-tell`) & Reactiflux (`#react-native`)
 
 ```markdown
-Hey everyone! Sharing **`react-native-media-pipeline`** (`v0.4.0-beta.3`), an open-source New Architecture (TurboModule) media upload pipeline for React Native (≥ 0.76) & Expo Dev Builds (SDK ≥ 52):
+Hey everyone! Sharing **`react-native-media-pipeline`** (`v0.5.0-beta.0`), an open-source New Architecture (TurboModule) media upload pipeline for React Native (≥ 0.76) & Expo Dev Builds (SDK ≥ 52):
 
 - **Zero SQLite peer-dep conflicts:** Built-in OS SQLite WAL inside Swift/Kotlin
 - **Expo Config Plugin:** 1-line CNG wiring for iOS `AppDelegate` background sessions + Android Foreground Service permissions

@@ -9,7 +9,7 @@ window.RNMP_I18N = {
       packages: 'Các gói',
     },
     hero: {
-      pill: 'v0.4.0-beta.3 đã lên npm · Xác thực Provenance',
+      pill: 'v0.5.0-beta.0 đã lên npm · Xác thực Provenance',
       titleHtml:
         'Một pipeline. Mọi media.<br /><span class="hero-title-accent">Thực thi tin cậy.</span>',
       subtitle:
