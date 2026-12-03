@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+lib/
+build/
+coverage/
+*.tsbuildinfo
+
+# Tooling caches
+.turbo/
+.superpowers/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS & Editor
+.DS_Store
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Native iOS / Android
+ios/Pods/
+ios/build/
+ios/*.xcworkspace/xcuserdata/
+xcuserdata/
+DerivedData/
+android/.gradle/
+android/build/
+android/app/build/
+android/.cxx/
+.kotlin/
+*.keystore
+!debug.keystore
+
+# Expo
+.expo/
+.expo-shared/
