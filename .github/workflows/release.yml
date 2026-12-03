@@ -1,0 +1,74 @@
+name: Release (Manual Approval)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dist_tag:
+        description: "npm dist-tag (alpha, beta, next, latest)"
+        required: true
+        default: "beta"
+        type: choice
+        options:
+          - alpha
+          - beta
+          - next
+          - latest
+      dry_run:
+        description: "Run pnpm publish --dry-run without publishing to npm"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  verify-and-publish:
+    name: Verify & Publish Packages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run full JS/TS quality gates
+        run: |
+          pnpm format:check
+          pnpm lint
+          pnpm typecheck
+          pnpm check:boundaries
+          pnpm test
+          pnpm build
+
+      - name: Dry-run publish (safe preview)
+        if: ${{ inputs.dry_run }}
+        run: |
+          pnpm --filter @media-pipeline/core publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
+          pnpm --filter react-native-media-pipeline publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
+          pnpm --filter @media-pipeline/processor-image publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
+          pnpm --filter @media-pipeline/transport-s3 publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
+          pnpm --filter @media-pipeline/devtools publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
+
+      - name: Publish packages with npm provenance
+        if: ${{ !inputs.dry_run }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          pnpm --filter @media-pipeline/core publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks
+          pnpm --filter react-native-media-pipeline publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks
+          pnpm --filter @media-pipeline/processor-image publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks
+          pnpm --filter @media-pipeline/transport-s3 publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks
+          pnpm --filter @media-pipeline/devtools publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks

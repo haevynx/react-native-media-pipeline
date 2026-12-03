@@ -1,6 +1,8 @@
 # react-native-media-pipeline
 
-> **Status:** Beta development (`v0.4.0-beta` in progress). Not yet published to npm; APIs and native modules are being verified incrementally.
+[![CI](https://github.com/haevynx/react-native-media-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/haevynx/react-native-media-pipeline/actions/workflows/ci.yml)
+
+> **Status:** Beta (`v0.4.0-beta` on `main`). Not yet published to npm; ready for physical-device beta validation and community feedback.
 
 One pipeline. Any media. Any backend. Reliable execution.
 
@@ -36,9 +38,13 @@ pnpm build
 
 ## Documentation
 
-- [Design Specification](docs/superpowers/specs/2026-12-03-react-native-media-pipeline-design.md)
+- [Getting Started & Recipes](docs/guides/getting-started.md)
+- [Architecture & Startup Reconciliation](docs/guides/architecture-and-reconciliation.md)
 - [Background Upload Behavior & Platform Constraints](docs/platform/background-behavior.md)
-- [v0.1 Alpha Implementation Plan](docs/superpowers/plans/2026-12-03-v0.1-alpha-foundation.md)
+- [Maintainer Release Checklist](docs/guides/release-checklist.md)
+- [Roadmap](ROADMAP.md)
+- [Good First Issues](docs/community/good-first-issues.md)
+- [Design Specification](docs/superpowers/specs/2026-12-03-react-native-media-pipeline-design.md)
 - [Contributing Guide](CONTRIBUTING.md)
 - [Security Policy](SECURITY.md)
 
