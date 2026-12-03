@@ -1,6 +1,6 @@
 {
   "name": "@rn-media-pipeline/core",
-  "version": "0.4.0-beta.0",
+  "version": "0.4.0-beta.1",
   "description": "Pure TypeScript core engine, state machine, error model, and adapter contracts for react-native-media-pipeline",
   "license": "MIT",
   "type": "module",
@@ -15,7 +15,9 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup && tsc -p tsconfig.build.json",
@@ -38,5 +40,14 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
-  }
+  },
+  "keywords": [
+    "react-native",
+    "media",
+    "upload",
+    "queue",
+    "state-machine",
+    "retry",
+    "typescript"
+  ]
 }

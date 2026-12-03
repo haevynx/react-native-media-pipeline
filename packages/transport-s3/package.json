@@ -1,6 +1,6 @@
 {
   "name": "@rn-media-pipeline/transport-s3",
-  "version": "0.4.0-beta.0",
+  "version": "0.4.0-beta.1",
   "description": "S3-compatible presigned PUT/POST and multipart upload adapters for react-native-media-pipeline",
   "license": "MIT",
   "type": "module",
@@ -44,5 +44,14 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
-  }
+  },
+  "keywords": [
+    "react-native",
+    "s3",
+    "presigned-url",
+    "multipart-upload",
+    "r2",
+    "minio",
+    "upload"
+  ]
 }
