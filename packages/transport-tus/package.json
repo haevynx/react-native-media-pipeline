@@ -1,0 +1,59 @@
+{
+  "name": "@rn-media-pipeline/transport-tus",
+  "version": "0.4.0-beta.3",
+  "description": "tus.io 1.0.0 resumable chunked upload coordinator for react-native-media-pipeline (Supabase Storage, Cloudflare Stream, Mux, Vimeo)",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@rn-media-pipeline/core": "workspace:*"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haevynx/react-native-media-pipeline.git",
+    "directory": "packages/transport-tus"
+  },
+  "homepage": "https://haevynx.github.io/react-native-media-pipeline/",
+  "bugs": {
+    "url": "https://github.com/haevynx/react-native-media-pipeline/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "tus",
+    "resumable-upload",
+    "chunked-upload",
+    "supabase",
+    "cloudflare-stream",
+    "mux",
+    "upload"
+  ]
+}

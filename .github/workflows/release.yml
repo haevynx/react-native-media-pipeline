@@ -60,6 +60,7 @@ jobs:
           pnpm --filter react-native-media-pipeline publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
           pnpm --filter @rn-media-pipeline/processor-image publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
           pnpm --filter @rn-media-pipeline/transport-s3 publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
+          pnpm --filter @rn-media-pipeline/transport-tus publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
           pnpm --filter @rn-media-pipeline/devtools publish --tag "${{ inputs.dist_tag }}" --access public --dry-run --no-git-checks
 
       - name: Publish packages with npm provenance
@@ -71,4 +72,5 @@ jobs:
           pnpm --filter react-native-media-pipeline publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks
           pnpm --filter @rn-media-pipeline/processor-image publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks
           pnpm --filter @rn-media-pipeline/transport-s3 publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks
+          pnpm --filter @rn-media-pipeline/transport-tus publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks
           pnpm --filter @rn-media-pipeline/devtools publish --tag "${{ inputs.dist_tag }}" --access public --provenance --no-git-checks

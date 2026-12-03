@@ -51,6 +51,9 @@ npm install @rn-media-pipeline/processor-image
 # S3-compatible presigned PUT/POST & multipart coordinator
 npm install @rn-media-pipeline/transport-s3
 
+# tus.io 1.0.0 resumable chunked uploads (Supabase Storage, Cloudflare Stream, Mux)
+npm install @rn-media-pipeline/transport-tus
+
 # Opt-in local redacted diagnostics snapshot exporter
 npm install @rn-media-pipeline/devtools
 ```

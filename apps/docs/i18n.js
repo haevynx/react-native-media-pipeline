@@ -57,8 +57,8 @@ window.RNMP_I18N = {
       },
     },
     metrics: {
-      testsVal: '115 Tests',
-      testsLabel: '70 TS · 17 Swift XCTest · 28 Kotlin (API 24 & 34)',
+      testsVal: '119 Tests',
+      testsLabel: '74 TS · 17 Swift XCTest · 28 Kotlin (API 24 & 34)',
       rnVal: 'RN ≥ 0.76',
       rnLabel: 'New Architecture TurboModule & Expo SDK ≥ 52',
       sqliteVal: '0 SQLite Deps',
@@ -309,13 +309,14 @@ window.RNMP_I18N = {
     },
     packages: {
       eyebrow: 'Monorepo Dạng Module',
-      title: '5 gói tập trung, đã phát hành trên npm',
-      desc: 'Mỗi gói đều được phát hành kèm npm Provenance từ GitHub Actions, khai báo TypeScript đầy đủ và tách bạch ranh giới kiến trúc.',
+      title: '6 gói tập trung, sẵn sàng cho production',
+      desc: 'Mỗi gói đều có khai báo TypeScript đầy đủ, phát hành kèm npm Provenance từ GitHub Actions và tách bạch ranh giới kiến trúc.',
       descs: [
         'TurboModule React Native chính (Swift & Kotlin), lưu trữ OS SQLite WAL, upload chạy nền và Expo Config Plugin.',
         'Lõi TypeScript thuần: máy trạng thái 10 bước, bộ điều phối concurrency, retry full-jitter, lọc secret và bộ khớp Cases A–E.',
         'Xử lý ảnh bằng API native iOS ImageIO & Android BitmapFactory: kiểm tra magic-byte, thu nhỏ, nén và xóa GPS EXIF.',
         'Resolver presigned PUT/POST, xác thực phản hồi S3 và điều phối multipart &ge; 5 MiB cho S3, R2 và MinIO.',
+        'Điều phối upload nối tiếp chuẩn tus.io 1.0.0 theo từng chunk, tự phục hồi HEAD offset và xử lý 409 cho Supabase, Cloudflare Stream & Mux.',
         'Ring buffer tùy chọn và trình xuất snapshot chẩn đoán đã ẩn secret giúp debug lỗi upload trên production an toàn.',
       ],
     },
