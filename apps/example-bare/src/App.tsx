@@ -35,6 +35,15 @@ export function createBareExamplePipeline(
     pipelineId: 'example-bare',
     concurrency: 2,
     prepareConcurrency: 2,
+    background: {
+      enabled: true,
+      iosDiscretionary: false,
+      androidNotification: {
+        channelId: 'example_media_uploads',
+        title: 'Uploading media',
+        text: 'Background media upload in progress',
+      },
+    },
     processors: enableImageProcessing
       ? [
           createImageProcessor({

@@ -1,6 +1,6 @@
 # react-native-media-pipeline
 
-> **Status:** Early development (`v0.2.0-alpha` in progress). Not yet published to npm; APIs and native modules are being built out incrementally.
+> **Status:** Early development (`v0.3.0-beta` in progress). Not yet published to npm; APIs and native modules are being built out incrementally.
 
 One pipeline. Any media. Any backend. Reliable execution.
 
@@ -9,7 +9,7 @@ One pipeline. Any media. Any backend. Reliable execution.
 ## Architecture & Packages
 
 - **`@media-pipeline/core`** _(pure TypeScript, zero React Native dependencies)_ — Deterministic job state machine, bounded upload & preparation concurrency (`concurrency`, `prepareConcurrency`), retry policy with jitter and `Retry-After` support, redacted diagnostics, and startup reconciler.
-- **`react-native-media-pipeline`** _(React Native New Architecture TurboModule + Expo Config Plugin)_ — Batteries-included runtime bridging `@media-pipeline/core` to OS-native SQLite persistence (`sqlite3` on iOS, `SQLiteOpenHelper` on Android) and streaming HTTP transfers.
+- **`react-native-media-pipeline`** _(React Native New Architecture TurboModule + Expo Config Plugin)_ — Batteries-included runtime bridging `@media-pipeline/core` to OS-native SQLite persistence (`sqlite3` on iOS, `SQLiteOpenHelper` on Android), foreground & OS background transfers (`URLSessionConfiguration.background` on iOS, `WorkManager` + Foreground Service on Android).
 - **`@media-pipeline/processor-image`** _(optional OS-native image processor)_ — Magic-byte validation, memory-efficient downsampling & compression, and privacy-first EXIF stripping (`strip` / `keep_orientation` / `keep_all`) using iOS `ImageIO` and Android `BitmapFactory` + `ExifInterface`.
 - **`@media-pipeline/testing`** — In-memory storage fakes, deterministic clock, local HTTP test server, and fault-injection transport for unit and integration testing.
 
@@ -35,6 +35,7 @@ pnpm build
 ## Documentation
 
 - [Design Specification](docs/superpowers/specs/2026-12-03-react-native-media-pipeline-design.md)
+- [Background Upload Behavior & Platform Constraints](docs/platform/background-behavior.md)
 - [v0.1 Alpha Implementation Plan](docs/superpowers/plans/2026-12-03-v0.1-alpha-foundation.md)
 - [Contributing Guide](CONTRIBUTING.md)
 - [Security Policy](SECURITY.md)
