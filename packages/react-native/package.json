@@ -12,7 +12,13 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
-    }
+    },
+    "./app.plugin.js": {
+      "types": "./plugin/build/index.d.ts",
+      "import": "./plugin/build/index.js",
+      "require": "./plugin/build/index.cjs"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",

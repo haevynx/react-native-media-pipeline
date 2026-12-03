@@ -134,6 +134,7 @@ describe('withMediaPipeline Expo Config Plugin', () => {
 
     const updatedSwift = appDelegateResult?.modResults.contents ?? '';
     expect(updatedSwift).toContain('handleEventsForBackgroundURLSession');
+    expect(updatedSwift).toContain('super.application(');
     expect(updatedSwift).toContain('// @generated begin react-native-media-pipeline');
     expect(updatedSwift).toContain('// @generated end react-native-media-pipeline');
 
@@ -146,5 +147,37 @@ describe('withMediaPipeline Expo Config Plugin', () => {
       secondPass.match(/\/\/ @generated begin react-native-media-pipeline/g) ?? []
     ).length;
     expect(beginCount).toBe(1);
+  });
+
+  test('skips AppDelegate injection when handleEventsForBackgroundURLSession already exists', () => {
+    const existingSwift = [
+      'import Expo',
+      'import UIKit',
+      '',
+      'public class AppDelegate: ExpoAppDelegate {',
+      '  public override func application(',
+      '    _ application: UIApplication,',
+      '    handleEventsForBackgroundURLSession identifier: String,',
+      '    completionHandler: @escaping () -> Void',
+      '  ) {',
+      '    super.application(application, handleEventsForBackgroundURLSession: identifier, completionHandler: completionHandler)',
+      '  }',
+      '}',
+      '',
+    ].join('\n');
+
+    const existingObjc = [
+      '@implementation AppDelegate',
+      '- (void)application:(UIApplication *)application',
+      '    handleEventsForBackgroundURLSession:(NSString *)identifier',
+      '                      completionHandler:(void (^)(void))completionHandler {',
+      '  completionHandler();',
+      '}',
+      '@end',
+      '',
+    ].join('\n');
+
+    expect(applyIosAppDelegateHook(existingSwift, 'swift')).toBe(existingSwift);
+    expect(applyIosAppDelegateHook(existingObjc, 'objcpp')).toBe(existingObjc);
   });
 });

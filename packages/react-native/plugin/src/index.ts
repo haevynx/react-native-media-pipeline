@@ -157,7 +157,11 @@ function buildSwiftAppDelegateBlock(sessionIdentifier: string): string {
     '    handleEventsForBackgroundURLSession identifier: String,',
     '    completionHandler: @escaping () -> Void',
     '  ) {',
-    '    completionHandler()',
+    '    super.application(',
+    '      application,',
+    '      handleEventsForBackgroundURLSession: identifier,',
+    '      completionHandler: completionHandler',
+    '    )',
     '  }',
     `  ${GENERATED_BLOCK_END}`,
   ].join('\n');
@@ -183,7 +187,10 @@ export function applyIosAppDelegateHook(
   language: AppDelegateLanguage,
   options: MediaPipelinePluginOptions = {},
 ): string {
-  if (contents.includes(GENERATED_BLOCK_BEGIN)) {
+  if (
+    contents.includes(GENERATED_BLOCK_BEGIN) ||
+    contents.includes('handleEventsForBackgroundURLSession')
+  ) {
     return contents;
   }
 

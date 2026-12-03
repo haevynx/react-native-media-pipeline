@@ -1,9 +1,11 @@
+import withMediaPipeline from 'react-native-media-pipeline/app.plugin.js';
+import pkg from 'react-native-media-pipeline/package.json';
 import { describe, expect, test } from 'vitest';
 import appConfig from '../../app.json';
-import withMediaPipeline from '../../../../packages/react-native/plugin/src/index';
 
 describe('example-expo app.json config plugin integration', () => {
   test('declares react-native-media-pipeline plugin and applies mods cleanly', async () => {
+    expect(pkg.name).toBe('react-native-media-pipeline');
     expect(appConfig.expo.newArchEnabled).toBe(true);
 
     const pluginTuple = appConfig.expo.plugins.find(
