@@ -89,7 +89,7 @@ public final class MediaPipelineModule: NSObject {
         let payload: [String: Any] = [
             "platform": "ios",
             "osVersion": osVersion,
-            "supportsBackground": false,
+            "supportsBackground": true,
             "supportsPause": false,
             "supportsMultipart": true,
             "maxRecommendedConcurrency": 3,
@@ -421,7 +421,9 @@ public final class MediaPipelineModule: NSObject {
                     mimeType: mimeType,
                     headersJson: requestDict["headersJson"] as? String,
                     fieldsJson: requestDict["fieldsJson"] as? String,
-                    captureResponse: captureResponse
+                    captureResponse: captureResponse,
+                    background: (requestDict["background"] as? Bool) ?? false,
+                    iosDiscretionary: (requestDict["iosDiscretionary"] as? Bool) ?? false
                 )
 
                 let result = try self.engine.startTransfer(pipelineId: pipelineId, request: req)

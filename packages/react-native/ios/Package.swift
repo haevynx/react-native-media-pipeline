@@ -25,6 +25,7 @@ let package = Package(
             sources: [
                 "SQLiteStore.swift",
                 "FileStager.swift",
+                "MediaPipelineBackgroundHandler.swift",
                 "HttpTransferEngine.swift",
             ],
             linkerSettings: [
