@@ -1,6 +1,11 @@
 (() => {
   const COLOR_SCHEME_KEY = 'color-scheme';
+  const LANG_KEY = 'docs-lang';
   const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
+  let currentLang = 'en';
+  let activeSimKey = null;
+  let activeStateKey = 'uploading';
+  let activeCaseKey = 'A';
 
   // =========================================================================
   // 1. Two-state system-aware Theme Toggle (per modern-web-guidance)
@@ -125,7 +130,8 @@
     const prev = labelSpan ? labelSpan.textContent : button.textContent;
     button.classList.add('copied');
     if (labelSpan) {
-      labelSpan.textContent = 'Copied';
+      labelSpan.textContent =
+        currentLang === 'vi' ? getViDict()?.hero?.copied || 'Đã chép' : 'Copied';
     }
     window.setTimeout(() => {
       button.classList.remove('copied');
@@ -183,25 +189,39 @@
     },
   };
 
+  function getViDict() {
+    return window.RNMP_I18N?.vi || null;
+  }
+
+  function renderSimLogs(logs) {
+    if (!simLog) return;
+    simLog.innerHTML = logs
+      .map(([kind, tag, text]) => {
+        const cls = kind === 'ok' ? 'ok' : kind === 'warn' ? 'warn' : '';
+        return `<div class="sim-log-line"><span class="sim-log-tag ${cls}">${tag}</span><span>${text}</span></div>`;
+      })
+      .join('');
+  }
+
+  function renderSimScenario(key) {
+    const scenario = SIM_SCENARIOS[key];
+    if (!scenario || !simStatePill || !simProgressFill || !simSubstatus || !simLog) return;
+    activeSimKey = key;
+
+    const viScenario = currentLang === 'vi' ? getViDict()?.simScenarios?.[key] : null;
+    simStatePill.textContent = scenario.state;
+    simStatePill.className = `state-pill ${scenario.state}`;
+    simProgressFill.style.width = `${scenario.progress}%`;
+    if (simProgressBar) {
+      simProgressBar.setAttribute('aria-valuenow', String(scenario.progress));
+    }
+    simSubstatus.textContent = viScenario ? viScenario.substatus : scenario.substatus;
+    renderSimLogs(viScenario ? viScenario.logs : scenario.logs);
+  }
+
   for (const btn of document.querySelectorAll('[data-sim]')) {
     btn.addEventListener('click', () => {
-      const scenario = SIM_SCENARIOS[btn.dataset.sim];
-      if (!scenario || !simStatePill || !simProgressFill || !simSubstatus || !simLog) return;
-
-      simStatePill.textContent = scenario.state;
-      simStatePill.className = `state-pill ${scenario.state}`;
-      simProgressFill.style.width = `${scenario.progress}%`;
-      if (simProgressBar) {
-        simProgressBar.setAttribute('aria-valuenow', String(scenario.progress));
-      }
-      simSubstatus.textContent = scenario.substatus;
-
-      simLog.innerHTML = scenario.logs
-        .map(([kind, tag, text]) => {
-          const cls = kind === 'ok' ? 'ok' : kind === 'warn' ? 'warn' : '';
-          return `<div class="sim-log-line"><span class="sim-log-tag ${cls}">${tag}</span><span>${text}</span></div>`;
-        })
-        .join('');
+      renderSimScenario(btn.dataset.sim);
     });
   }
 
@@ -267,20 +287,25 @@
   const stateDetailNext = document.getElementById('state-detail-next');
   const stateDetailSqlite = document.getElementById('state-detail-sqlite');
 
+  function renderStateDetail(key) {
+    const info = (currentLang === 'vi' ? getViDict()?.stateInfo?.[key] : null) || STATE_INFO[key];
+    if (!info) return;
+    activeStateKey = key;
+    if (stateDetailName) stateDetailName.textContent = key;
+    if (stateDetailDesc) stateDetailDesc.textContent = info.desc;
+    if (stateDetailNext) stateDetailNext.textContent = info.next;
+    if (stateDetailSqlite) stateDetailSqlite.textContent = info.sqlite;
+  }
+
   for (const node of stateNodes) {
     node.addEventListener('click', () => {
       const key = node.dataset.state;
-      const info = STATE_INFO[key];
-      if (!info) return;
+      if (!STATE_INFO[key]) return;
 
       for (const n of stateNodes) {
         n.classList.toggle('active', n === node);
       }
-
-      if (stateDetailName) stateDetailName.textContent = key;
-      if (stateDetailDesc) stateDetailDesc.textContent = info.desc;
-      if (stateDetailNext) stateDetailNext.textContent = info.next;
-      if (stateDetailSqlite) stateDetailSqlite.textContent = info.sqlite;
+      renderStateDetail(key);
     });
   }
 
@@ -334,21 +359,27 @@
   const caseAction = document.getElementById('case-action');
   const caseOutcome = document.getElementById('case-outcome');
 
+  function renderReconcileCase(key) {
+    const data =
+      (currentLang === 'vi' ? getViDict()?.reconcileCases?.[key] : null) || RECONCILE_CASES[key];
+    if (!data) return;
+    activeCaseKey = key;
+    if (casePersisted) casePersisted.innerHTML = data.persisted;
+    if (caseAction) caseAction.innerHTML = data.action;
+    if (caseOutcome) caseOutcome.innerHTML = data.outcome;
+  }
+
   for (const tab of caseTabs) {
     tab.addEventListener('click', () => {
       const key = tab.dataset.case;
-      const data = RECONCILE_CASES[key];
-      if (!data) return;
+      if (!RECONCILE_CASES[key]) return;
 
       for (const t of caseTabs) {
         const selected = t === tab;
         t.classList.toggle('active', selected);
         t.setAttribute('aria-selected', String(selected));
       }
-
-      if (casePersisted) casePersisted.innerHTML = data.persisted;
-      if (caseAction) caseAction.innerHTML = data.action;
-      if (caseOutcome) caseOutcome.innerHTML = data.outcome;
+      renderReconcileCase(key);
     });
   }
 
@@ -439,4 +470,248 @@
       copyText(raw, btn);
     });
   }
+
+  // =========================================================================
+  // 9. English / Vietnamese Language Switcher (EN <-> VI)
+  // =========================================================================
+  const enCache = new WeakMap();
+  const initialTitle = document.title;
+
+  function setLocalized(el, value, isHtml = false) {
+    if (!el) return;
+    if (!enCache.has(el)) {
+      enCache.set(el, isHtml ? el.innerHTML : el.textContent);
+    }
+    if (currentLang === 'vi' && value !== undefined) {
+      if (isHtml) {
+        el.innerHTML = value;
+      } else {
+        el.textContent = value;
+      }
+    } else {
+      const original = enCache.get(el);
+      if (isHtml) {
+        el.innerHTML = original;
+      } else {
+        el.textContent = original;
+      }
+    }
+  }
+
+  const langToggleBtn = document.getElementById('lang-toggle');
+
+  function applyLanguage(lang) {
+    currentLang = lang === 'vi' ? 'vi' : 'en';
+    document.documentElement.lang = currentLang;
+    const vi = currentLang === 'vi' ? getViDict() : null;
+    document.title = vi?.pageTitle || initialTitle;
+
+    if (langToggleBtn) {
+      langToggleBtn.textContent = currentLang === 'vi' ? 'EN' : 'VI';
+      langToggleBtn.setAttribute(
+        'aria-label',
+        currentLang === 'vi' ? 'Switch to English' : 'Chuyển sang Tiếng Việt',
+      );
+    }
+
+    // Navigation (desktop & mobile)
+    const navKeys = ['architecture', 'capabilities', 'compare', 'docs', 'packages'];
+    for (const container of [
+      document.querySelector('.nav-links'),
+      document.getElementById('mobile-drawer'),
+    ]) {
+      if (!container) continue;
+      const links = container.querySelectorAll('a');
+      navKeys.forEach((k, idx) => {
+        setLocalized(links[idx], vi?.nav?.[k]);
+      });
+    }
+
+    // Hero
+    setLocalized(document.querySelector('.hero-pill span:last-child'), vi?.hero?.pill);
+    setLocalized(document.querySelector('.hero-title'), vi?.hero?.titleHtml, true);
+    setLocalized(document.querySelector('.hero-subtitle'), vi?.hero?.subtitle);
+    setLocalized(document.querySelector('.install-badge'), vi?.hero?.installBadge);
+    setLocalized(document.querySelector('.hero-ctas .btn-primary span'), vi?.hero?.ctaDocs);
+    setLocalized(document.querySelector('.hero-ctas .btn-secondary span'), vi?.hero?.ctaArch);
+
+    for (const copyLabel of document.querySelectorAll('.copy-btn span')) {
+      setLocalized(copyLabel, vi?.hero?.copy);
+    }
+
+    // Simulator buttons & initial state
+    setLocalized(document.querySelector('[data-sim="network"]'), vi?.hero?.simBtnNetwork);
+    setLocalized(document.querySelector('[data-sim="kill"]'), vi?.hero?.simBtnKill);
+    setLocalized(document.querySelector('[data-sim="complete"]'), vi?.hero?.simBtnComplete);
+    setLocalized(document.getElementById('sim-meta'), vi?.hero?.simInitialMeta);
+
+    if (activeSimKey) {
+      renderSimScenario(activeSimKey);
+    } else {
+      setLocalized(simSubstatus, vi?.hero?.simInitialSub);
+      if (vi?.hero?.simInitialLogs) {
+        if (simLog && !enCache.has(simLog)) {
+          enCache.set(simLog, simLog.innerHTML);
+        }
+        renderSimLogs(vi.hero.simInitialLogs);
+      } else if (simLog && enCache.has(simLog)) {
+        simLog.innerHTML = enCache.get(simLog);
+      }
+    }
+
+    // Metrics
+    const metricCards = document.querySelectorAll('.metric-card');
+    const metricMap = [
+      ['testsVal', 'testsLabel'],
+      ['rnVal', 'rnLabel'],
+      ['sqliteVal', 'sqliteLabel'],
+      ['secretsVal', 'secretsLabel'],
+    ];
+    metricMap.forEach(([vKey, lKey], idx) => {
+      const card = metricCards[idx];
+      if (!card) return;
+      setLocalized(card.querySelector('.metric-value'), vi?.metrics?.[vKey]);
+      setLocalized(card.querySelector('.metric-label'), vi?.metrics?.[lKey]);
+    });
+
+    // Architecture section
+    const archSection = document.getElementById('architecture');
+    if (archSection) {
+      setLocalized(archSection.querySelector('.section-eyebrow'), vi?.arch?.eyebrow);
+      setLocalized(archSection.querySelector('.section-title'), vi?.arch?.title);
+      setLocalized(archSection.querySelector('.section-desc'), vi?.arch?.descHtml, true);
+      const panelTitles = archSection.querySelectorAll('.arch-panel-title');
+      const panelHints = archSection.querySelectorAll('.arch-hint');
+      setLocalized(panelTitles[0], vi?.arch?.smTitle);
+      setLocalized(panelHints[0], vi?.arch?.smHint);
+      setLocalized(panelTitles[1], vi?.arch?.recTitle);
+      setLocalized(panelHints[1], vi?.arch?.recHint);
+
+      const metaKeys = archSection.querySelectorAll('.meta-key');
+      setLocalized(metaKeys[0], vi?.arch?.allowedLabel);
+      setLocalized(metaKeys[1], vi?.arch?.sqliteLabel);
+
+      for (const tab of caseTabs) {
+        setLocalized(tab, vi?.arch?.caseTabs?.[tab.dataset.case]);
+      }
+      const stepLabels = archSection.querySelectorAll('.case-step-label');
+      setLocalized(stepLabels[0], vi?.arch?.caseLabels?.step1);
+      setLocalized(stepLabels[1], vi?.arch?.caseLabels?.step2);
+      setLocalized(stepLabels[2], vi?.arch?.caseLabels?.step3);
+    }
+
+    renderStateDetail(activeStateKey);
+    renderReconcileCase(activeCaseKey);
+
+    // Capabilities Bento Grid
+    const capSection = document.getElementById('capabilities');
+    if (capSection) {
+      setLocalized(capSection.querySelector('.section-eyebrow'), vi?.cap?.eyebrow);
+      setLocalized(capSection.querySelector('.section-title'), vi?.cap?.title);
+      setLocalized(capSection.querySelector('.section-desc'), vi?.cap?.desc);
+      const cards = capSection.querySelectorAll('.bento-card');
+      cards.forEach((card, idx) => {
+        setLocalized(card.querySelector('h3'), vi?.cap?.cards?.[idx]?.title);
+        setLocalized(card.querySelector('p'), vi?.cap?.cards?.[idx]?.descHtml, true);
+      });
+    }
+
+    // Comparison Table
+    const compareSection = document.getElementById('compare');
+    if (compareSection) {
+      setLocalized(compareSection.querySelector('.section-eyebrow'), vi?.compare?.eyebrow);
+      setLocalized(compareSection.querySelector('.section-title'), vi?.compare?.title);
+      setLocalized(compareSection.querySelector('.section-desc'), vi?.compare?.descHtml, true);
+      const headers = compareSection.querySelectorAll('thead th');
+      setLocalized(headers[0], vi?.compare?.colFeature);
+      setLocalized(headers[2], vi?.compare?.colDiy);
+
+      const rows = compareSection.querySelectorAll('tbody tr');
+      rows.forEach((row, idx) => {
+        const viRow = vi?.compare?.rows?.[idx];
+        const cells = row.querySelectorAll('td');
+        setLocalized(cells[0], viRow?.[0]);
+        setLocalized(cells[1]?.querySelector('.cell-status span'), viRow?.[1]);
+        setLocalized(cells[2]?.querySelector('.cell-status span'), viRow?.[2]);
+      });
+    }
+
+    // Docs section
+    const docsSection = document.getElementById('docs');
+    if (docsSection) {
+      setLocalized(docsSection.querySelector('.section-eyebrow'), vi?.docs?.eyebrow);
+      setLocalized(docsSection.querySelector('.section-title'), vi?.docs?.title);
+      setLocalized(docsSection.querySelector('.section-desc'), vi?.docs?.desc);
+
+      const tabMap = [
+        ['tab-quickstart', 'panel-quickstart', 'quickstart'],
+        ['tab-hooks', 'panel-hooks', 'hooks'],
+        ['tab-expo', 'panel-expo', 'expo'],
+        ['tab-image-s3', 'panel-image-s3', 'imageS3'],
+        ['tab-background', 'panel-background', 'background'],
+        ['tab-devtools', 'panel-devtools', 'devtools'],
+      ];
+      for (const [tabId, panelId, key] of tabMap) {
+        setLocalized(document.getElementById(tabId), vi?.docs?.tabs?.[key]);
+        const panel = document.getElementById(panelId);
+        setLocalized(panel?.querySelector('.docs-panel-intro'), vi?.docs?.intros?.[key], true);
+      }
+
+      const bgPanel = document.getElementById('panel-background');
+      if (bgPanel) {
+        setLocalized(bgPanel.querySelector('thead th'), vi?.docs?.bgTable?.colScenario);
+        const bgRows = bgPanel.querySelectorAll('tbody tr');
+        bgRows.forEach((row, idx) => {
+          const viRow = vi?.docs?.bgTable?.rows?.[idx];
+          const cells = row.querySelectorAll('td');
+          setLocalized(cells[0], viRow?.[0]);
+          setLocalized(cells[1], viRow?.[1], true);
+          setLocalized(cells[2], viRow?.[2], true);
+        });
+        setLocalized(bgPanel.querySelector('.callout'), vi?.docs?.bgTable?.calloutHtml, true);
+      }
+    }
+
+    // Packages section
+    const pkgSection = document.getElementById('packages');
+    if (pkgSection) {
+      setLocalized(pkgSection.querySelector('.section-eyebrow'), vi?.packages?.eyebrow);
+      setLocalized(pkgSection.querySelector('.section-title'), vi?.packages?.title);
+      setLocalized(pkgSection.querySelector('.section-desc'), vi?.packages?.desc);
+      const pkgDescs = pkgSection.querySelectorAll('.pkg-desc');
+      pkgDescs.forEach((el, idx) => {
+        setLocalized(el, vi?.packages?.descs?.[idx], true);
+      });
+    }
+
+    // Footer
+    setLocalized(document.querySelector('.footer-note'), vi?.footer?.note);
+    const footerLinks = document.querySelectorAll('.footer-links a');
+    setLocalized(footerLinks[2], vi?.footer?.roadmap);
+    setLocalized(footerLinks[3], vi?.footer?.contributing);
+    setLocalized(footerLinks[4], vi?.footer?.security);
+  }
+
+  if (langToggleBtn) {
+    langToggleBtn.addEventListener('click', () => {
+      const next = currentLang === 'vi' ? 'en' : 'vi';
+      try {
+        localStorage.setItem(LANG_KEY, next);
+      } catch {}
+      applyLanguage(next);
+    });
+  }
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === LANG_KEY) {
+      applyLanguage(event.newValue === 'vi' ? 'vi' : 'en');
+    }
+  });
+
+  try {
+    const savedLang = localStorage.getItem(LANG_KEY);
+    if (savedLang === 'vi') {
+      applyLanguage('vi');
+    }
+  } catch {}
 })();
