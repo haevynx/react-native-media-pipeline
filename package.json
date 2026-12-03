@@ -1,0 +1,24 @@
+{
+  "name": "react-native-media-pipeline-monorepo",
+  "private": true,
+  "packageManager": "pnpm@11.1.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "biome lint . && turbo run lint",
+    "format:check": "biome format .",
+    "format": "biome format --write .",
+    "test": "node --test scripts/__tests__/check-boundaries.test.mjs && turbo run test",
+    "check:boundaries": "node scripts/check-boundaries.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@types/node": "^26.6.11",
+    "turbo": "^2.11.13",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

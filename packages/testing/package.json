@@ -1,0 +1,33 @@
+{
+  "name": "@media-pipeline/testing",
+  "version": "0.1.0-alpha.0",
+  "description": "Deterministic test doubles (FakeClock, MemoryStorageAdapter, FaultInjectionTransport) for react-native-media-pipeline",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@media-pipeline/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsup": "^8.5.0"
+  }
+}

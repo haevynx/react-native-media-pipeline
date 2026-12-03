@@ -1,0 +1,29 @@
+{
+  "name": "@media-pipeline/core",
+  "version": "0.1.0-alpha.0",
+  "description": "Pure TypeScript core engine, state machine, error model, and adapter contracts for react-native-media-pipeline",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint src",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.0"
+  }
+}

@@ -1,0 +1,43 @@
+# react-native-media-pipeline
+
+> **Status:** Early development (`v0.1.0-alpha` in progress). Not yet published to npm; APIs and native modules are being built out incrementally.
+
+One pipeline. Any media. Any backend. Reliable execution.
+
+`react-native-media-pipeline` is a TypeScript-first, New Architecture React Native toolkit for preparing, queueing, persisting, uploading, and recovering media jobs.
+
+## Planned Architecture
+
+- **`@media-pipeline/core`** _(pure TypeScript, zero React Native dependencies)_ — Deterministic job state machine, bounded-concurrency scheduler, retry policy with jitter and `Retry-After` support, redacted diagnostics, and startup reconciler.
+- **`react-native-media-pipeline`** _(React Native New Architecture TurboModule + Expo Config Plugin)_ — Batteries-included runtime bridging `@media-pipeline/core` to OS-native SQLite persistence (`sqlite3` on iOS, `SQLiteOpenHelper` on Android) and streaming HTTP transfers.
+- **`@media-pipeline/testing`** — In-memory storage fakes, deterministic clock, and fault-injection transport for unit and integration testing.
+
+## Design Goals & Constraints
+
+- **React Native New Architecture only:** Targets React Native `>= 0.76` (TurboModules + Codegen) and Expo SDK `>= 52`.
+- **Zero extra SQLite peer dependencies:** Uses OS-bundled SQLite directly inside the native module.
+- **Zero secret persistence:** Dynamic request signing / auth refresh via `resolveRequest` without storing tokens or presigned query strings in SQLite.
+- **Honest OS guarantees:** Does not claim upload continuation after user force-quit (iOS) or force-stop (Android).
+
+## Workspace Commands
+
+```bash
+pnpm install
+pnpm check:boundaries
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+## Documentation
+
+- [Design Specification](docs/superpowers/specs/2026-12-03-react-native-media-pipeline-design.md)
+- [v0.1 Alpha Implementation Plan](docs/superpowers/plans/2026-12-03-v0.1-alpha-foundation.md)
+- [Contributing Guide](CONTRIBUTING.md)
+- [Security Policy](SECURITY.md)
+
+## License
+
+[MIT](LICENSE)
