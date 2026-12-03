@@ -167,6 +167,14 @@ public final class FileStager {
 
     public func deleteWorkingFile(workingUri: String) throws {
         let fileURL = try Self.validateLocalFileUri(workingUri)
+        let resolvedBase = baseDirectory.standardizedFileURL.resolvingSymlinksInPath().path
+        let basePrefix = resolvedBase.hasSuffix("/") ? resolvedBase : resolvedBase + "/"
+        let resolvedTarget = fileURL.standardizedFileURL.resolvingSymlinksInPath().path
+        guard resolvedTarget.hasPrefix(basePrefix) else {
+            throw MediaPipelineNativeError.invalidSource(
+                "Working file URI must reside inside the pipeline staging directory"
+            )
+        }
         if fileManager.fileExists(atPath: fileURL.path) {
             do {
                 try fileManager.removeItem(at: fileURL)

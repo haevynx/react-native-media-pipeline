@@ -485,4 +485,26 @@ final class HttpTransferEngineTests: XCTestCase {
         XCTAssertEqual(persisted["nativeStatus"] as? String, "cancelled")
         XCTAssertEqual(persisted["errorCode"] as? String, "CANCELLED")
     }
+
+    func testDeleteWorkingFileRejectsPathOutsideStagingDirectory() throws {
+        let outsideFile = tempDir.appendingPathComponent("outside.txt")
+        try Data("keep-me".utf8).write(to: outsideFile)
+
+        XCTAssertThrowsError(try stager.deleteWorkingFile(workingUri: outsideFile.absoluteString)) { error in
+            let nativeError = error as? MediaPipelineNativeError
+            XCTAssertEqual(nativeError?.code, "INVALID_SOURCE")
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: outsideFile.path))
+
+        let staged = try stager.stageSourceFile(
+            pipelineId: "default",
+            jobId: "job-del",
+            sourceUri: outsideFile.absoluteString
+        )
+        let stagedURL = try XCTUnwrap(URL(string: staged.workingUri))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: stagedURL.path))
+
+        try stager.deleteWorkingFile(workingUri: staged.workingUri)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: stagedURL.path))
+    }
 }
