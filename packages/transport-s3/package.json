@@ -1,6 +1,6 @@
 {
   "name": "@rn-media-pipeline/transport-s3",
-  "version": "0.4.0-beta.1",
+  "version": "0.4.0-beta.2",
   "description": "S3-compatible presigned PUT/POST and multipart upload adapters for react-native-media-pipeline",
   "license": "MIT",
   "type": "module",

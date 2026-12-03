@@ -1,6 +1,6 @@
 {
   "name": "@rn-media-pipeline/devtools",
-  "version": "0.4.0-beta.1",
+  "version": "0.4.0-beta.2",
   "description": "Opt-in, local-only, redacted diagnostics collector for react-native-media-pipeline",
   "license": "MIT",
   "type": "module",

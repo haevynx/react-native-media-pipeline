@@ -1,7 +1,7 @@
 # react-native-media-pipeline
 
 [![CI](https://github.com/haevynx/react-native-media-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/haevynx/react-native-media-pipeline/actions/workflows/ci.yml)
-[![npm beta](https://img.shields.io/npm/v/react-native-media-pipeline/beta)](https://www.npmjs.com/package/react-native-media-pipeline)
+[![npm beta](https://img.shields.io/npm/v/react-native-media-pipeline)](https://www.npmjs.com/package/react-native-media-pipeline)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/haevynx/react-native-media-pipeline/blob/main/LICENSE)
 
 **One pipeline. Any media. Any backend. Reliable execution.**
@@ -34,22 +34,22 @@ A TypeScript-first, New Architecture (TurboModule) React Native toolkit for prep
 ## Installation
 
 ```bash
-npm install react-native-media-pipeline@beta
+npm install react-native-media-pipeline
 # or
-pnpm add react-native-media-pipeline@beta
+pnpm add react-native-media-pipeline
 ```
 
 **Optional zero-bloat adapters:**
 
 ```bash
 # OS-native image resize, compression & EXIF GPS stripping (ImageIO / BitmapFactory)
-npm install @rn-media-pipeline/processor-image@beta
+npm install @rn-media-pipeline/processor-image
 
 # S3-compatible presigned PUT/POST & multipart coordinator
-npm install @rn-media-pipeline/transport-s3@beta
+npm install @rn-media-pipeline/transport-s3
 
 # Opt-in local redacted diagnostics snapshot exporter
-npm install @rn-media-pipeline/devtools@beta
+npm install @rn-media-pipeline/devtools
 ```
 
 ### Expo Config Plugin (`app.json`)
